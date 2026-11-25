@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣精銳科技股份有限公司 — 電腦版 1:1 分機表空白模板</title>
+  <style>
+    :root {
+      --bg: #dfe5ec;
+      --paper: #ffffff;
+      --ink: #111827;
+      --border: #1e293b;
+      --border-soft: #94a3b8;
+      --hdr-dark: #334155;
+      --hdr-dark-text: #ffffff;
+      --hdr-sec: #cbd5e1;
+      --hdr-sub: #e2e8f0;
+      --hl-yellow: #fef08a;
+      --accent: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Microsoft JhengHei", "PingFang TC", "Segoe UI", sans-serif;
+      font-size: 11px;
+      line-height: 1.2;
+    }
+
+    .toolbar {
+      max-width: 1320px;
+      margin: 0 auto 10px auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .toolbar-left,
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .toolbar button {
+      border: 1px solid #94a3b8;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toolbar button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .toolbar button.danger {
+      color: #b91c1c;
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+
+    .toolbar input[type="search"] {
+      padding: 5px 9px;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      font-size: 12px;
+      width: 210px;
+    }
+
+    .status-pill {
+      font-size: 12px;
+      color: #1e3a8a;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 4px 9px;
+      border-radius: 5px;
+    }
+
+    /* A4 橫式主紙張容器 */
+    .sheet {
+      max-width: 1320px;
+      margin: 0 auto;
+      background: var(--paper);
+      border: 2px solid var(--border);
+      padding: 8px 10px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+
+    .sheet-header {
+      border: 1.5px solid var(--border);
+      margin-bottom: 4px;
+      background: #f8fafc;
+    }
+
+    .title-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 4px 8px;
+      border-bottom: 1px solid var(--border);
+      background: #e2e8f0;
+    }
+
+    .title-bar h1 {
+      grid-column: 2;
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      text-align: center;
+    }
+
+    .ubn-box {
+      grid-column: 3;
+      justify-self: end;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .contact-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 3px 8px;
+      font-size: 11px;
+    }
+
+    .inline-meta {
+      border: none;
+      border-bottom: 1px dashed #64748b;
+      background: transparent;
+      font-family: inherit;
+      font-size: 11px;
+      color: var(--ink);
+      padding: 1px 3px;
+    }
+
+    /* 四大直欄結構，對齊原圖排版 */
+    .four-cols {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      align-items: start;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    table.ext-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    table.ext-tbl th,
+    table.ext-tbl td {
+      border: 1px solid var(--border);
+      padding: 0;
+      height: 19px;
+      vertical-align: middle;
+      overflow: hidden;
+    }
+
+    /* 欄寬比例：職稱/區分 | 姓名 | 分機 | 手持 */
+    col.c-role { width: 31%; }
+    col.c-name { width: 27%; }
+    col.c-ext  { width: 21%; }
+    col.c-mob  { width: 21%; }
+
+    tr.top-col-head th {
+      background: var(--hdr-dark);
+      color: var(--hdr-dark-text);
+      font-size: 11px;
+      font-weight: 700;
+      height: 20px;
+      letter-spacing: 1px;
+    }
+
+    tr.sec-banner td {
+      background: var(--hdr-sec);
+      font-weight: 800;
+      text-align: center;
+      font-size: 11.5px;
+      height: 19px;
+      letter-spacing: 1px;
+    }
+
+    td.role-cell {
+      background: #f1f5f9;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    td.role-cell.hl-role {
+      background: #dbeafe;
+    }
+
+    td.hl-cell {
+      background: var(--hl-yellow);
+    }
+
+    .cell-inp {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 11px;
+      color: var(--ink);
+      padding: 0 3px;
+      text-align: center;
+      outline: none;
+    }
+
+    .cell-inp:focus {
+      background: #eff6ff;
+      box-shadow: inset 0 0 0 1.5px var(--accent);
+    }
+
+    .cell-inp.role-inp {
+      font-weight: 600;
+    }
+
+    .sheet-footer {
+      margin-top: 4px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 3px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .sheet-footer input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .dim-row {
+      opacity: 0.22;
+    }
+
+    .match-row td {
+      box-shadow: inset 0 0 0 1.5px #dc2626;
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 6mm;
+      }
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .toolbar {
+        display: none !important;
+      }
+      .sheet {
+        max-width: 100%;
+        border: 1.5px solid #000;
+        box-shadow: none;
+        padding: 4px 6px;
+      }
+      .inline-meta {
+        border-bottom: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <button class="primary" id="btnSave">立即存檔</button>
+      <button id="btnPrint">列印 / 存成 PDF (A4橫式)</button>
+      <button id="btnExport">匯出 JSON 備份</button>
+      <button id="btnImport">匯入 JSON</button>
+      <button class="danger" id="btnReset">清空全部</button>
+    </div>
+    <div class="toolbar-right">
+      <input type="search" id="searchBox" placeholder="快速篩選（職稱 / 姓名 / 分機）" />
+      <span class="status-pill" id="statusText">已載入空白模板</span>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheetRoot">
+    <div class="sheet-header">
+      <div class="title-bar">
+        <h1>台灣精銳科技股份有限公司</h1>
+        <div class="ubn-box">
+          <span>公司統編：</span>
+          <input class="inline-meta" data-meta="ubn" style="width:74px" placeholder="70647919" />
+          <span>/ 福委統編：</span>
+          <input class="inline-meta" data-meta="welfareUbn" style="width:74px" placeholder="21858471" />
+        </div>
+      </div>
+      <div class="contact-bar">
+        <span>電話：<input class="inline-meta" data-meta="tel" style="width:95px" placeholder="04-24650219" /></span>
+        <span>傳真：<input class="inline-meta" data-meta="fax" style="width:560px" placeholder="04-24650268(管理部)/04-24650923(財務室)/04-24650118(業務部)/04-24650256(採購課)/04-25589297(后里三廠)" /></span>
+      </div>
+    </div>
+
+    <div class="four-cols" id="fourColsContainer"></div>
+
+    <div class="sheet-footer">
+      <input type="text" data-meta="footerNote" placeholder="總機請按9      桌機刪除 *0      解除跟隨 #0" />
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" accept=".json" style="display:none" />
+
+  <script>
+    const STORAGE_KEY = "tsc_desktop_1to1_ext_v1";
+
+    // 依照照片四大直欄順序與列數定義空白結構（hl 代表原表有黃底標示的格子，可自行在裡面打字）
+    const COLUMNS_LAYOUT = [
+      // ================= 第 1 直欄 =================
+      [
+        {
+          section: null,
+          hasTopHeader: true,
+          rows: [
+            { role: "經理", hlName: true },
+            { role: "秘書", hlName: true }
+          ]
+        },
+        {
+          section: "財務室",
+          rows: [
+            { role: "主任", hlName: true },
+            { role: "", hlName: true },
+            { role: "", hlName: true },
+            { role: "", hlName: true },
+            { role: "", hlName: true },
+            { role: "", hlName: true }
+          ]
+        },
+        {
+          section: "稽核室",
+          rows: [
+            { role: "副理", hlName: true }
+          ]
+        },
+        {
+          section: "資訊部",
+          rows: [
+            { role: "組長", hlName: true, hlMob: true },
+            { role: "", hlName: true, hlMob: true },
+            { role: "" },
+            { role: "" }
+          ]
+        },
+        {
+          section: "管理部",
+          rows: [
+            { role: "主任", hlName: true },
+            { role: "" },
+            { role: "" },
+            { role: "" },
+            { role: "" },
+            { role: "", hlName: true },
+            { role: "" },
+            { role: "翻譯手持" },
+            { role: "管理會議室" }
+          ]
+        },
+        {
+          section: "工務",
+          rows: [
+            { role: "", hlName: true, hlMob: true },
+            { role: "", hlName: true, hlMob: true },
+            { role: "" }
+          ]
+        },
+        {
+          section: "採購課",
+          rows: [
+            { role: "組長", hlName: true, hlMob: true },
+            { role: "", hlName: true },
+            { role: "", hlName: true }
+          ]
+        },
+        {
+          section: "組立課",
+          rows: [
+            { role: "組一組長" },
+            { role: "組二-四組長", hlName: true, hlMob: true },
+            { role: "" },
+            { role: "組立機械線" },
+            { role: "組立清洗線" },
+            { role: "組立出貨線" },
+            { role: "組立量產線" },
+            { role: "組立刀塔線" },
+            { role: "包裝組立" },
+            { role: "裝針室" }
+          ]
+        }
+      ],
+
+      // ================= 第 2 直欄 =================
+      [
+        {
+          section: "生產部",
+          hasTopHeader: true,
+          rows: [
+            { role: "經理", hlName: true, hlMob: true },
+            { role: "課長", hlName: true, hlMob: true },
+            { role: "二/三課課長", hlName: true, hlMob: true },
+            { role: "精研", hlName: true, hlMob: true },
+            { role: "齒輪組長", hlName: true, hlMob: true },
+            { role: "鈑金/表面組長", hlName: true, hlMob: true },
+            { role: "車一組長", hlName: true, hlMob: true },
+            { role: "車二組長", hlName: true, hlMob: true },
+            { role: "銑一組長", hlName: true, hlMob: true },
+            { role: "銑二組長", hlName: true, hlMob: true },
+            { role: "熱處理組長", hlName: true, hlMob: true },
+            { role: "夜班組長" },
+            { role: "" },
+            { role: "" },
+            { role: "" },
+            { role: "" },
+            { role: "" },
+            { role: "" },
+            { role: "廠房1區1F" },
+            { role: "廠房3區1F" },
+            { role: "廠房4區1F" },
+            { role: "廠房5區1F" },
+            { role: "廠房6區1F" },
+            { role: "廠房7區1F" },
+            { role: "廠房8區1F" },
+            { role: "廠房9區1F" },
+            { role: "廠房11區1F" },
+            { role: "廠房5區2F" },
+            { role: "廠房7區2F" },
+            { role: "廠房9區2F" }
+          ]
+        },
+        {
+          section: "研發課",
+          rows: [
+            { role: "課長", hlName: true, hlExt: true },
+            { role: "組長", hlName: true, hlExt: true },
+            { role: "" },
+            { role: "" },
+            { role: "" },
+            { role: "" },
+            { role: "" },
+            { role: "" },
+            { role: "", hlName: true, hlExt: true },
+            { role: "", hlName: true, hlExt: true },
+            { role: "研發會議室" }
+          ]
+        }
+      ],
+
+      // ================= 第 3 直欄 =================
+      [
+        {
+          section: "生管課",
+          hasTopHeader: true,
+          rows: [
+            { role: "經理", hlName: true, hlMob: true },
+            { role: "組長", hlName: true },
+            { role: "" },
+            { role: "" },
+            { role: "", hlName: true },
+            { role: "", hlName: true },
+            { role: "", hlName: true },
+            { role: "" },
+            { role: "" },
+            { role: "" },
+            { role: "", hlName: true },
+            { role: "" }
+          ]
+        },
+        {
+          section: "倉管組",
+          rows: [
+            { role: "組長", hlName: true, hlExt: true, hlMob: true },
+            { role: "", hlName: true },
+            { role: "出貨", hlName: true, hlExt: true, hlMob: true },
+            { role: "U5" },
+            { role: "U4" },
+            { role: "U4" },
+            { role: "U4" },
+            { role: "U3" },
+            { role: "" },
+            { role: "U2" },
+            { role: "U1" },
+            { role: "U1" },
+            { role: "U3" },
+            { role: "M" },
+            { role: "" },
+            { role: "" },
+            { role: "" },
+            { role: "" }
+          ]
+        },
+        {
+          section: "品管課",
+          rows: [
+            { role: "課長", hlName: true },
+            { role: "組長", hlName: true, hlMob: true },
+            { role: "儀校組", hlName: true, hlExt: true },
+            { role: "儀校組" },
+            { role: "品管量測室" },
+            { role: "備量具" },
+            { role: "" },
+            { role: "", hlName: true },
+            { role: "" },
+            { role: "電子室" },
+            { role: "材料室" }
+          ]
+        }
+      ],
+
+      // ================= 第 4 直欄（照片中生技/營業/驗證/設備 與 二廠/守衛/三廠/其他科室） =================
+      [
+        {
+          section: "生技課",
+          hasTopHeader: true,
+          rows: [
+            { role: "課長", hlName: true },
+            { role: "精銑校車組長", hlName: true },
+            { role: "精車校車組長" },
+            { role: "治工具組長", hlName: true },
+            { role: "銑床編程(陳盈達)" },
+            { role: "銑床編程(林志修)" },
+            { role: "銑床編程(呂文財)" },
+            { role: "車床編程" },
+            { role: "車床編程(吳瑞祥)" },
+            { role: "精研編程(王書聰)" },
+            { role: "" },
+            { role: "" },
+            { role: "" },
+            { role: "" },
+            { role: "" },
+            { role: "" },
+            { role: "" },
+            { role: "生技組長", hlName: true, hlMob: true },
+            { role: "生技2F會議室" },
+            { role: "地下室刀具室" },
+            { role: "刀具室" },
+            { role: "模具室" }
+          ]
+        },
+        {
+          section: "營業部",
+          rows: [
+            { role: "總經理" },
+            { role: "副總經理" },
+            { role: "機械手臂" },
+            { role: "減速機", hlName: true },
+            { role: "減速機" },
+            { role: "船務" },
+            { role: "" },
+            { role: "減速機" },
+            { role: "減速機" }
+          ]
+        },
+        {
+          section: "驗證室",
+          rows: [
+            { role: "課長" },
+            { role: "" },
+            { role: "" },
+            { role: "" },
+            { role: "" },
+            { role: "" },
+            { role: "會議室" }
+          ]
+        },
+        {
+          section: "設備課",
+          rows: [
+            { role: "課長", hlName: true, hlExt: true, hlMob: true },
+            { role: "" }
+          ]
+        }
+      ]
+    ];
+
+    // 照片最右側還有獨立一欄「二廠 / 守衛室 / 三廠 / 其他科室」，改成 5 大直欄完全對齊實體紙本
+    COLUMNS_LAYOUT.push([
+      {
+        section: "二廠",
+        hasTopHeader: true,
+        rows: [
+          { role: "生產一課課長", hlName: true, hlMob: true },
+          { role: "" },
+          { role: "齒條一組長", hlName: true, hlMob: true },
+          { role: "" },
+          { role: "" },
+          { role: "" },
+          { role: "研磨", hlName: true, hlMob: true },
+          { role: "" },
+          { role: "" },
+          { role: "" }
+        ]
+      },
+      {
+        section: "守衛室",
+        rows: [
+          { role: "守衛室", hlMob: true },
+          { role: "1F辦公室" },
+          { role: "1F現場(旭正銑床)" },
+          { role: "1F現場(熱處理)" },
+          { role: "1F現場(美立固)" },
+          { role: "1F現場" },
+          { role: "B1現場" },
+          { role: "B1(量測室)" },
+          { role: "B1鑽孔" },
+          { role: "B1滾齒" }
+        ]
+      },
+      {
+        section: "三廠",
+        rows: [
+          { role: "經理", hlName: true, hlMob: true },
+          { role: "銑一組長", hlName: true, hlMob: true },
+          { role: "車二組長", hlName: true, hlMob: true },
+          { role: "車一組長", hlName: true, hlMob: true },
+          { role: "品檢", hlName: true, hlMob: true },
+          { role: "工務", hlName: true, hlMob: true },
+          { role: "塑膠射出組長" },
+          { role: "" },
+          { role: "" },
+          { role: "" },
+          { role: "1F力美/沖床" },
+          { role: "1F銑床" },
+          { role: "2F編程" },
+          { role: "2F車床" },
+          { role: "2F現場" },
+          { role: "3F震澤" },
+          { role: "3F現場" },
+          { role: "3F刀具室" },
+          { role: "守衛室", hlMob: true }
+        ]
+      },
+      {
+        section: "其他科室",
+        rows: [
+          { role: "2F視聽室" },
+          { role: "會議室1" },
+          { role: "會議室2" },
+          { role: "會議室3" },
+          { role: "會議室4" },
+          { role: "守衛室", hlMob: true }
+        ]
+      }
+    ]);
+
+    // 調整成 5 欄等比例，與原圖 5 組「姓名｜分機｜手持」完全一致
+    const styleFix = document.createElement("style");
+    styleFix.textContent = `.four-cols { grid-template-columns: repeat(5, 1fr); }`;
+    document.head.appendChild(styleFix);
+
+    let savedData = loadData();
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : { meta: {}, cells: {} };
+      } catch (e) {
+        return { meta: {}, cells: {} };
+      }
+    }
+
+    function saveData(msg = "已自動儲存") {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData));
+        const d = new Date();
+        const t = [d.getHours(), d.getMinutes(), d.getSeconds()]
+          .map(n => String(n).padStart(2, "0"))
+          .join(":");
+        document.getElementById("statusText").textContent = `${msg}（${t}）`;
+      } catch (e) {
+        document.getElementById("statusText").textContent = "儲存失敗";
+      }
+    }
+
+    function bindMeta() {
+      document.querySelectorAll("[data-meta]").forEach(inp => {
+        const key = inp.getAttribute("data-meta");
+        inp.value = (savedData.meta && savedData.meta[key]) || "";
+        inp.addEventListener("input", () => {
+          if (!savedData.meta) savedData.meta = {};
+          savedData.meta[key] = inp.value;
+          saveData("已自動儲存");
+        });
+      });
+    }
+
+    function renderGrid() {
+      const wrap = document.getElementById("fourColsContainer");
+      wrap.innerHTML = "";
+
+      COLUMNS_LAYOUT.forEach((colBlocks, cIdx) => {
+        const colDiv = document.createElement("div");
+        colDiv.className = "col-stack";
+
+        colBlocks.forEach((blk, bIdx) => {
+          const tbl = document.createElement("table");
+          tbl.className = "ext-tbl";
+
+          const colgroup = document.createElement("colgroup");
+          colgroup.innerHTML = `
+            <col class="c-role" />
+            <col class="c-name" />
+            <col class="c-ext" />
+            <col class="c-mob" />
+          `;
+          tbl.appendChild(colgroup);
+
+          const tbody = document.createElement("tbody");
+
+          if (blk.hasTopHeader) {
+            const trTop = document.createElement("tr");
+            trTop.className = "top-col-head";
+            trTop.innerHTML = `<th>區分</th><th>姓名</th><th>分機</th><th>手持</th>`;
+            tbody.appendChild(trTop);
+          }
+
+          if (blk.section) {
+            const trSec = document.createElement("tr");
+            trSec.className = "sec-banner";
+            const tdSec = document.createElement("td");
+            tdSec.colSpan = 4;
+            tdSec.textContent = blk.section;
+            trSec.appendChild(tdSec);
+            tbody.appendChild(trSec);
+          }
+
+          blk.rows.forEach((rDef, rIdx) => {
+            const tr = document.createElement("tr");
+            tr.className = "data-row";
+            const rowKey = `c${cIdx}_b${bIdx}_r${rIdx}`;
+            const rowVals = (savedData.cells && savedData.cells[rowKey]) || {};
+
+            const cols = [
+              { field: "role", defaultVal: rDef.role || "", isRole: true, hl: false },
+              { field: "name", defaultVal: "", isRole: false, hl: !!rDef.hlName },
+              { field: "ext",  defaultVal: "", isRole: false, hl: !!rDef.hlExt },
+              { field: "mob",  defaultVal: "", isRole: false, hl: !!rDef.hlMob }
+            ];
+
+            cols.forEach(col => {
+              const td = document.createElement("td");
+              if (col.isRole) td.className = "role-cell";
+              if (col.hl) td.classList.add("hl-cell");
+
+              const inp = document.createElement("input");
+              inp.type = "text";
+              inp.className = "cell-inp" + (col.isRole ? " role-inp" : "");
+              inp.value = rowVals[col.field] !== undefined ? rowVals[col.field] : col.defaultVal;
+
+              inp.addEventListener("input", () => {
+                if (!savedData.cells) savedData.cells = {};
+                if (!savedData.cells[rowKey]) savedData.cells[rowKey] = {};
+                savedData.cells[rowKey][col.field] = inp.value;
+                saveData("已自動儲存");
+              });
+
+              td.appendChild(inp);
+              tr.appendChild(td);
+            });
+
+            tbody.appendChild(tr);
+          });
+
+          tbl.appendChild(tbody);
+          colDiv.appendChild(tbl);
+        });
+
+        wrap.appendChild(colDiv);
+      });
+    }
+
+    document.getElementById("searchBox").addEventListener("input", e => {
+      const kw = e.target.value.trim().toLowerCase();
+      document.querySelectorAll("tr.data-row").forEach(tr => {
+        if (!kw) {
+          tr.classList.remove("dim-row", "match-row");
+          return;
+        }
+        const text = Array.from(tr.querySelectorAll("input"))
+          .map(i => i.value.toLowerCase())
+          .join(" ");
+        if (text.includes(kw)) {
+          tr.classList.remove("dim-row");
+          tr.classList.add("match-row");
+        } else {
+          tr.classList.add("dim-row");
+          tr.classList.remove("match-row");
+        }
+      });
+    });
+
+    document.getElementById("btnSave").addEventListener("click", () => saveData("已手動存檔"));
+    document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+    document.getElementById("btnExport").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(savedData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "台灣精銳分機表_電腦版備份.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      saveData("已匯出備份");
+    });
+
+    document.getElementById("btnImport").addEventListener("click", () => {
+      document.getElementById("fileInput").click();
+    });
+
+    document.getElementById("fileInput").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const obj = JSON.parse(reader.result);
+          savedData = obj;
+          bindMeta();
+          renderGrid();
+          saveData("已匯入資料");
+        } catch (err) {
+          alert("JSON 檔案格式錯誤");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      if (!confirm("確定要清空所有已填寫的姓名、分機與手持資料嗎？")) return;
+      savedData = { meta: {}, cells: {} };
+      localStorage.removeItem(STORAGE_KEY);
+      bindMeta();
+      renderGrid();
+      document.getElementById("statusText").textContent = "已恢復空白模板";
+    });
+
+    bindMeta();
+    renderGrid();
+  </script>
+</body>
+</html>
