@@ -2,13 +2,13 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>訪客進出登記簿 - 數位備份管理系統</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- Tesseract.js OCR CDN -->
+  <!-- Tesseract.js OCR -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
 
   <style>
@@ -16,6 +16,7 @@
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
     }
     .custom-scrollbar::-webkit-scrollbar {
       width: 6px;
@@ -28,6 +29,10 @@
       background: #cbd5e1;
       border-radius: 4px;
     }
+    /* 手機上讓按鈕更好按 */
+    button, label[for] {
+      touch-action: manipulation;
+    }
   </style>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col pb-10">
@@ -36,7 +41,7 @@
     <div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 flex justify-between items-center">
       <div class="flex items-center space-x-3">
         <div class="bg-blue-600 p-2.5 rounded-xl shadow-inner">
-          <i class="fa-solid me-1 fa-id-card text-xl text-white"></i>
+          <i class="fa-solid fa-id-card text-xl text-white"></i>
         </div>
         <div>
           <h1 class="text-lg sm:text-xl font-bold tracking-wide">訪客進出登記簿</h1>
@@ -54,6 +59,7 @@
 
   <main class="max-w-7xl mx-auto px-3 sm:px-6 w-full mt-4 flex-grow space-y-4">
 
+    <!-- 廠區政策 -->
     <section id="policySection" class="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 shadow-sm hidden transition-all">
       <div class="flex justify-between items-start mb-2">
         <h3 class="font-bold text-amber-900 flex items-center gap-2">
@@ -84,9 +90,10 @@
       </div>
     </section>
 
+    <!-- 表單區 -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
 
-      <!-- Prominent Photo/OCR Button Banner -->
+      <!-- OCR 拍照區 -->
       <div class="mb-5 p-4 rounded-xl bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md">
         <div class="flex items-center gap-3 text-center sm:text-left">
           <div class="bg-purple-600/40 p-3 rounded-xl border border-purple-400/30">
@@ -95,28 +102,29 @@
           <div>
             <h3 class="font-bold text-base sm:text-lg text-white">📷 紙本登記簿照片辨識輔助</h3>
             <p class="text-xs text-purple-200">拍照或上傳紙本登記表，先轉正再辨識；手寫字跡若辨識不佳可直接手動填寫</p>
+            <p class="text-[11px] text-amber-200 mt-1">※ 第一次使用會下載繁體中文語系（約 20~30MB），建議在訊號較好時使用</p>
           </div>
         </div>
 
-        <label for="ocrImageInput" class="cursor-pointer bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-bold px-5 py-3 rounded-xl shadow-lg hover:shadow-purple-500/25 transition active:scale-95 flex items-center gap-2 text-sm sm:text-base whitespace-nowrap">
+        <label for="ocrImageInput" class="cursor-pointer bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-bold px-5 py-3.5 rounded-xl shadow-lg hover:shadow-purple-500/25 transition active:scale-95 flex items-center gap-2 text-sm sm:text-base whitespace-nowrap">
           <i class="fa-solid fa-camera text-lg"></i>
           <span>拍照 / 上傳登記簿照片</span>
           <input type="file" id="ocrImageInput" accept="image/*" capture="environment" class="hidden">
         </label>
       </div>
 
-      <!-- OCR Scanning Progress & Image Preview Container -->
+      <!-- OCR 進度與預覽 -->
       <div id="ocrProgressCard" class="hidden mb-5 p-4 bg-purple-50 rounded-xl border border-purple-200">
         <div class="flex flex-col md:flex-row items-center gap-4">
           <div class="w-full md:w-48 flex flex-col items-center gap-2 flex-shrink-0">
-            <div class="w-full h-32 bg-slate-200 rounded-lg overflow-hidden border border-purple-200 flex items-center justify-center">
+            <div class="w-full h-36 bg-slate-200 rounded-lg overflow-hidden border border-purple-200 flex items-center justify-center">
               <img id="ocrPreviewImage" class="w-full h-full object-contain hidden bg-slate-900" alt="預覽圖片">
               <i id="ocrPreviewPlaceholder" class="fa-solid fa-image text-3xl text-slate-400"></i>
             </div>
             <div class="flex items-center gap-2 w-full">
-              <button type="button" id="rotateAndScanBtn" class="flex-1 bg-white hover:bg-purple-100 text-purple-900 border border-purple-300 text-xs font-semibold py-1.5 px-2.5 rounded-lg transition flex items-center justify-center gap-1">
+              <button type="button" id="rotateAndScanBtn" class="flex-1 bg-white hover:bg-purple-100 text-purple-900 border border-purple-300 text-xs font-semibold py-2.5 px-2.5 rounded-lg transition flex items-center justify-center gap-1.5 active:scale-95">
                 <i class="fa-solid fa-rotate-right"></i>
-                轉 90° 並重試辨識
+                轉 90° 並重試
               </button>
             </div>
           </div>
@@ -125,22 +133,22 @@
             <div class="flex justify-between items-center text-xs font-bold text-purple-900">
               <span id="ocrStatusText" class="flex items-center gap-1.5">
                 <i class="fa-solid fa-spinner fa-spin text-purple-600"></i>
-                正在初始化辨識引擎...
+                準備中...
               </span>
               <span id="ocrPercentText" class="text-purple-700">0%</span>
             </div>
             <div class="w-full bg-purple-200 rounded-full h-2.5 overflow-hidden">
               <div id="ocrProgressBar" class="bg-gradient-to-r from-purple-600 to-indigo-600 h-2.5 rounded-full transition-all duration-300 w-0"></div>
             </div>
-            <p class="text-[11px] text-purple-800/80">
-              提示：紙本登記簿若有橫放或倒轉，點左側「轉 90° 並重試辨識」可轉正；手寫字體辨識率有限，建議對照照片快速核對下方欄位。
+            <p class="text-[11px] text-purple-800/80 leading-relaxed">
+              提示：紙本若橫放或倒轉，點左側「轉 90°」可轉正。手寫字體辨識率有限，建議對照照片快速核對下方欄位。
             </p>
             <div id="ocrRecognizedTextWrapper" class="hidden mt-2">
               <div class="flex justify-between items-center mb-1">
                 <p class="text-xs font-semibold text-slate-600">辨識文字結果：</p>
-                <button type="button" id="reparseTextBtn" class="text-xs text-purple-700 hover:underline font-medium">重新套用至欄位</button>
+                <button type="button" id="reparseTextBtn" class="text-xs text-purple-700 hover:underline font-medium py-1">重新套用至欄位</button>
               </div>
-              <textarea id="ocrRecognizedText" rows="3" class="w-full text-xs p-2 bg-white rounded border border-purple-200 text-slate-700 custom-scrollbar" placeholder="辨識出的文字會顯示在這裡..."></textarea>
+              <textarea id="ocrRecognizedText" rows="3" class="w-full text-xs p-2.5 bg-white rounded border border-purple-200 text-slate-700 custom-scrollbar" placeholder="辨識出的文字會顯示在這裡..."></textarea>
             </div>
           </div>
         </div>
@@ -156,37 +164,31 @@
 
       <form id="visitorForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
 
-        <!-- 日期 -->
         <div class="col-span-1">
           <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">1. 日期 <span class="text-rose-500">*</span></label>
           <input type="date" id="visitDate" required class="w-full text-base sm:text-sm p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none bg-slate-50 focus:bg-white transition">
         </div>
 
-        <!-- 訪客姓名 -->
         <div class="col-span-1">
           <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">2. 訪客姓名 <span class="text-rose-500">*</span></label>
           <input type="text" id="visitorName" placeholder="如：張三" required class="w-full text-base sm:text-sm p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none bg-slate-50 focus:bg-white transition">
         </div>
 
-        <!-- 來訪人數 -->
         <div class="col-span-1">
           <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">3. 來訪人數</label>
           <input type="number" id="visitorCount" min="1" value="1" class="w-full text-base sm:text-sm p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none bg-slate-50 focus:bg-white transition">
         </div>
 
-        <!-- 公司行號 -->
         <div class="col-span-1">
           <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">4. 公司行號</label>
           <input type="text" id="companyName" placeholder="如：精誠科技 / 貨車司機" class="w-full text-base sm:text-sm p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none bg-slate-50 focus:bg-white transition">
         </div>
 
-        <!-- 受訪人員姓名 -->
         <div class="col-span-1">
           <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">5. 受訪人員姓名</label>
           <input type="text" id="hostName" placeholder="如：李課長 / 採購部" class="w-full text-base sm:text-sm p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none bg-slate-50 focus:bg-white transition">
         </div>
 
-        <!-- 進廠時間 -->
         <div class="col-span-1">
           <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">6. 進廠時間</label>
           <div class="flex gap-2">
@@ -197,7 +199,6 @@
           </div>
         </div>
 
-        <!-- 出廠時間 -->
         <div class="col-span-1">
           <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">7. 出廠時間</label>
           <div class="flex gap-2">
@@ -208,33 +209,28 @@
           </div>
         </div>
 
-        <!-- 事由 -->
         <div class="col-span-1">
           <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">8. 事由</label>
           <input type="text" id="purpose" placeholder="如：拜訪 / 送貨 / 維修" class="w-full text-base sm:text-sm p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none bg-slate-50 focus:bg-white transition">
         </div>
 
-        <!-- 電話 -->
         <div class="col-span-1">
           <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">9. 電話</label>
           <input type="tel" id="phone" placeholder="09xx-xxx-xxx" class="w-full text-base sm:text-sm p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none bg-slate-50 focus:bg-white transition">
         </div>
 
-        <!-- 編號 -->
         <div class="col-span-1">
           <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">10. 編號 (證件/換證)</label>
           <input type="text" id="badgeNo" placeholder="如：A05 / 車號 ABC-1234" class="w-full text-base sm:text-sm p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none bg-slate-50 focus:bg-white transition">
         </div>
 
-        <!-- 異常,託收,放行單及交班注意事項 -->
         <div class="col-span-1 md:col-span-2">
           <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">11. 異常/託收/放行單/交班事項</label>
           <input type="text" id="notes" placeholder="特別交待事項、托物品項、放行單號等" class="w-full text-base sm:text-sm p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none bg-slate-50 focus:bg-white transition">
         </div>
 
-        <!-- Submit Button -->
         <div class="col-span-1 md:col-span-2 lg:col-span-4 mt-2 flex justify-end gap-3">
-          <button type="button" id="resetFormBtn" class="px-5 py-3 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 font-semibold text-sm transition">
+          <button type="button" id="resetFormBtn" class="px-5 py-3 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 font-semibold text-sm transition active:scale-95">
             重設
           </button>
           <button type="submit" class="bg-blue-600 hover:bg-blue-700 active:scale-98 text-white font-bold px-8 py-3 rounded-xl shadow-lg shadow-blue-500/20 text-sm sm:text-base transition flex items-center gap-2">
@@ -242,14 +238,12 @@
             儲存紀錄
           </button>
         </div>
-
       </form>
     </section>
 
+    <!-- 搜尋與匯出 -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
       <div class="flex flex-col lg:flex-row gap-3 lg:items-center justify-between">
-
-        <!-- Search Input -->
         <div class="relative flex-grow">
           <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
             <i class="fa-solid fa-magnifying-glass"></i>
@@ -257,24 +251,22 @@
           <input type="text" id="searchInput" placeholder="秒查關鍵字：姓名、公司、受訪人、車號或編號..." class="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm bg-slate-50 focus:bg-white transition">
         </div>
 
-        <!-- Month Filter and Export Buttons -->
         <div class="flex flex-wrap items-center gap-2">
-
           <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
             <span class="text-xs text-slate-500 font-medium px-2.5">月份:</span>
             <input type="month" id="monthFilter" class="bg-white border border-slate-300 rounded-lg text-xs sm:text-sm p-1.5 focus:outline-none">
             <button type="button" id="clearMonthBtn" class="text-xs text-slate-500 hover:text-slate-800 px-2">全部</button>
           </div>
 
-          <button type="button" id="exportCsvBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+          <button type="button" id="exportCsvBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5 active:scale-95">
             <i class="fa-solid fa-file-excel"></i>
             匯出 Excel/CSV
           </button>
         </div>
-
       </div>
     </section>
 
+    <!-- 歷史紀錄 -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
         <h3 class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
@@ -303,13 +295,10 @@
               <th class="p-3 w-20 text-center">操作</th>
             </tr>
           </thead>
-          <tbody id="recordsTableBody" class="divide-y divide-slate-100">
-            <!-- Table Row Template Filled via JS -->
-          </tbody>
+          <tbody id="recordsTableBody" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
 
-      <!-- Empty State -->
       <div id="emptyState" class="py-12 text-center text-slate-400 hidden">
         <i class="fa-solid fa-folder-open text-4xl mb-3 text-slate-300"></i>
         <p class="text-sm">尚無相關訪客登記紀錄</p>
@@ -318,21 +307,23 @@
 
   </main>
 
-  <!-- Notification Toast -->
-  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-2xl transition transform translate-y-20 opacity-0 z-50 flex items-center gap-2">
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 left-5 sm:left-auto bg-slate-900 text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-2xl transition transform translate-y-20 opacity-0 z-50 flex items-center gap-2 max-w-md mx-auto sm:mx-0">
     <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
     <span id="toastMsg">成功更新紀錄</span>
   </div>
 
   <script>
     const STORAGE_KEY = 'apex_visitor_backup_logs_v1';
-    const OCR_TIMEOUT_MS = 25000;
+    const OCR_TIMEOUT_MS = 90000; // 手機網路較慢，給 90 秒
 
     let visitorLogs = [];
     let currentImageEl = null;
     let currentRotation = 0;
     let isOcrRunning = false;
+    let ocrWorker = null; // 共用 Worker，只建立一次
 
+    // DOM
     const visitorForm = document.getElementById('visitorForm');
     const visitDateInput = document.getElementById('visitDate');
     const visitorNameInput = document.getElementById('visitorName');
@@ -404,7 +395,7 @@
       setTimeout(() => {
         toast.classList.remove('translate-y-0', 'opacity-100');
         toast.classList.add('translate-y-20', 'opacity-0');
-      }, 3000);
+      }, 3200);
     }
 
     function loadLogs() {
@@ -427,17 +418,11 @@
 
       const filteredLogs = visitorLogs.filter(log => {
         const matchesKeyword = !searchTerm || [
-          log.visitorName,
-          log.companyName,
-          log.hostName,
-          log.purpose,
-          log.phone,
-          log.badgeNo,
-          log.notes
+          log.visitorName, log.companyName, log.hostName,
+          log.purpose, log.phone, log.badgeNo, log.notes
         ].some(val => val && String(val).toLowerCase().includes(searchTerm));
 
         const matchesMonth = !selectedMonth || (log.visitDate && log.visitDate.startsWith(selectedMonth));
-
         return matchesKeyword && matchesMonth;
       });
 
@@ -468,7 +453,7 @@
           <td class="p-3 whitespace-nowrap">
             ${log.exitTime
               ? `<span class="text-emerald-700 font-semibold">${log.exitTime}</span>`
-              : `<button type="button" onclick="quickSetExitTime('${log.id}')" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-800 px-2 py-1 rounded transition font-medium">點擊登記出場</button>`
+              : `<button type="button" onclick="quickSetExitTime('${log.id}')" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-800 px-2 py-1.5 rounded transition font-medium active:scale-95">點擊登記出場</button>`
             }
           </td>
           <td class="p-3">${log.purpose || '-'}</td>
@@ -550,6 +535,8 @@
       showToast('Excel/CSV 檔案匯出成功');
     }
 
+    // ========== OCR 相關 ==========
+
     function updateProgressUI(percent, statusHtml) {
       const safePct = Math.max(0, Math.min(100, Math.round(percent)));
       ocrProgressBar.style.width = `${safePct}%`;
@@ -573,7 +560,7 @@
       });
     }
 
-    // Resize & rotate image on canvas so mobile photos don't stall Tesseract
+    // 縮圖 + 旋轉，避免手機大圖卡死
     function renderProcessedCanvas(img, rotationDeg = 0, maxDimension = 1280) {
       const normalizedDeg = ((rotationDeg % 360) + 360) % 360;
       const swapSides = normalizedDeg === 90 || normalizedDeg === 270;
@@ -604,71 +591,83 @@
       return canvas;
     }
 
-    function withTimeout(promise, ms, message = '辨識逾時') {
+    function withTimeout(promise, ms, message = '操作逾時') {
       return new Promise((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error(message)), ms);
         promise.then(
-          (val) => {
-            clearTimeout(timer);
-            resolve(val);
-          },
-          (err) => {
-            clearTimeout(timer);
-            reject(err);
-          }
+          (val) => { clearTimeout(timer); resolve(val); },
+          (err) => { clearTimeout(timer); reject(err); }
         );
       });
     }
 
+    // 只建立一次 Worker，之後重複使用（手機網路很重要）
+    async function getOcrWorker() {
+      if (ocrWorker) return ocrWorker;
+
+      if (typeof Tesseract === 'undefined') {
+        throw new Error('辨識元件未載入，請確認網路後重新整理頁面');
+      }
+
+      updateProgressUI(8, '<i class="fa-solid fa-spinner fa-spin text-purple-600"></i> 正在建立辨識引擎（第一次會下載語系檔）...');
+
+      // 使用 unpkg，在亞洲/手機網路通常比 jsDelivr 穩定
+      ocrWorker = await Tesseract.createWorker({
+        logger: (m) => {
+          if (!m || !m.status) return;
+
+          if (m.status === 'loading tesseract core') {
+            updateProgressUI(12, '<i class="fa-solid fa-spinner fa-spin text-purple-600"></i> 載入核心元件...');
+          } else if (m.status === 'initializing tesseract') {
+            updateProgressUI(20, '<i class="fa-solid fa-spinner fa-spin text-purple-600"></i> 初始化辨識核心...');
+          } else if (m.status === 'loading language traineddata') {
+            const p = 25 + Math.round((m.progress || 0) * 45);
+            updateProgressUI(p, `<i class="fa-solid fa-download text-purple-600"></i> 下載繁體中文語系 (${Math.round((m.progress || 0) * 100)}%)...`);
+          } else if (m.status === 'initializing api') {
+            updateProgressUI(75, '<i class="fa-solid fa-gear fa-spin text-purple-600"></i> 啟動辨識引擎...');
+          } else if (m.status === 'recognizing text') {
+            const p = 80 + Math.round((m.progress || 0) * 20);
+            updateProgressUI(p, `<i class="fa-solid fa-eye text-purple-600"></i> 文字辨識中 (${Math.round((m.progress || 0) * 100)}%)...`);
+          }
+        },
+        workerPath: 'https://unpkg.com/tesseract.js@4.1.4/dist/worker.min.js',
+        corePath: 'https://unpkg.com/tesseract.js-core@v4.0.4/tesseract-core.wasm.js',
+        langPath: 'https://unpkg.com/@tesseract.js-data/chi_tra@1.0.0/4.0.0_best_int'
+      });
+
+      await withTimeout(
+        ocrWorker.loadLanguage('chi_tra'),
+        OCR_TIMEOUT_MS,
+        '下載繁體中文語系逾時（手機網路可能較慢，請換訊號較好的地方再試）'
+      );
+
+      await withTimeout(
+        ocrWorker.initialize('chi_tra'),
+        OCR_TIMEOUT_MS,
+        '初始化繁體中文逾時'
+      );
+
+      return ocrWorker;
+    }
+
     async function runOcrOnCanvas(canvas) {
       if (isOcrRunning || !canvas) return;
-      if (typeof Tesseract === 'undefined') {
-        updateProgressUI(0, '<i class="fa-solid fa-triangle-exclamation text-rose-500"></i> 辨識元件未載入（請確認網路或改手動填寫）');
-        showToast('辨識元件未載入，可直接手動填寫', 'fa-triangle-exclamation text-amber-400');
-        return;
-      }
 
       isOcrRunning = true;
       rotateAndScanBtn.disabled = true;
       ocrRecognizedTextWrapper.classList.add('hidden');
-      updateProgressUI(5, '<i class="fa-solid fa-spinner fa-spin text-purple-600"></i> 正在初始化繁體中文辨識引擎...');
-
-      let worker = null;
+      updateProgressUI(5, '<i class="fa-solid fa-spinner fa-spin text-purple-600"></i> 準備辨識...');
 
       try {
-        worker = await withTimeout(
-          Tesseract.createWorker({
-            logger: (m) => {
-              if (!m || !m.status) return;
-              if (m.status === 'loading tesseract core') {
-                updateProgressUI(10, '<i class="fa-solid fa-spinner fa-spin text-purple-600"></i> 載入核心元件中...');
-              } else if (m.status === 'initializing tesseract') {
-                updateProgressUI(20, '<i class="fa-solid fa-spinner fa-spin text-purple-600"></i> 初始化辨識核心...');
-              } else if (m.status === 'loading language traineddata') {
-                const p = 25 + Math.round((m.progress || 0) * 35);
-                updateProgressUI(p, `<i class="fa-solid fa-download text-purple-600"></i> 下載繁體中文語系檔 (${Math.round((m.progress || 0) * 100)}%)...`);
-              } else if (m.status === 'initializing api') {
-                updateProgressUI(65, '<i class="fa-solid fa-gear fa-spin text-purple-600"></i> 啟動辨識引擎...');
-              } else if (m.status === 'recognizing text') {
-                const p = 70 + Math.round((m.progress || 0) * 30);
-                updateProgressUI(p, `<i class="fa-solid fa-eye text-purple-600"></i> 文字辨識中 (${Math.round((m.progress || 0) * 100)}%)...`);
-              }
-            }
-          }),
-          OCR_TIMEOUT_MS,
-          '建立辨識引擎逾時'
-        );
-
-        await withTimeout(worker.loadLanguage('chi_tra'), OCR_TIMEOUT_MS, '載入繁體中文語系逾時');
-        await withTimeout(worker.initialize('chi_tra'), OCR_TIMEOUT_MS, '初始化繁體中文逾時');
+        const worker = await getOcrWorker();
 
         const result = await withTimeout(
           worker.recognize(canvas),
           OCR_TIMEOUT_MS,
-          '圖片辨識逾時'
+          '圖片辨識逾時，請再試一次或直接手動填寫'
         );
 
-        const text = (result && result.data && result.data.text ? result.data.text : '').trim();
+        const text = (result && result.data && result.data.text) ? result.data.text.trim() : '';
         ocrRecognizedText.value = text;
         ocrRecognizedTextWrapper.classList.remove('hidden');
 
@@ -682,15 +681,19 @@
         }
       } catch (err) {
         console.error('OCR Error:', err);
-        updateProgressUI(0, `<i class="fa-solid fa-triangle-exclamation text-rose-500"></i> ${err.message || '辨識中斷'}，可直接手動填寫下方表單`);
+        const msg = err.message || '辨識中斷';
+        updateProgressUI(0, `<i class="fa-solid fa-triangle-exclamation text-rose-500"></i> ${msg}`);
         ocrRecognizedTextWrapper.classList.remove('hidden');
         showToast('辨識未完成，可直接手動填寫', 'fa-triangle-exclamation text-amber-400');
-      } finally {
-        if (worker) {
-          try {
-            await worker.terminate();
-          } catch (_) {}
+
+        // 網路或逾時問題就清掉 Worker，下次重新建立
+        if (msg.includes('逾時') || msg.includes('network') || msg.includes('Failed') || msg.includes('載入')) {
+          if (ocrWorker) {
+            try { await ocrWorker.terminate(); } catch (_) {}
+            ocrWorker = null;
+          }
         }
+      } finally {
         isOcrRunning = false;
         rotateAndScanBtn.disabled = false;
       }
@@ -703,8 +706,10 @@
       currentRotation = 0;
 
       try {
+        updateProgressUI(3, '<i class="fa-solid fa-spinner fa-spin text-purple-600"></i> 讀取圖片中...');
         const img = await readImageFile(file);
         currentImageEl = img;
+
         const canvas = renderProcessedCanvas(img, currentRotation, 1280);
         ocrPreviewImage.src = canvas.toDataURL('image/jpeg', 0.85);
         ocrPreviewImage.classList.remove('hidden');
@@ -713,7 +718,7 @@
         await runOcrOnCanvas(canvas);
       } catch (err) {
         console.error('Image handling error:', err);
-        updateProgressUI(0, '<i class="fa-solid fa-triangle-exclamation text-rose-500"></i> 圖片處理失敗，可直接手動填寫');
+        updateProgressUI(0, '<i class="fa-solid fa-triangle-exclamation text-rose-500"></i> 圖片處理失敗，請改手動輸入');
         showToast('圖片無法讀取，請改手動輸入', 'fa-triangle-exclamation text-amber-400');
       }
     }
@@ -721,17 +726,20 @@
     function parseAndPopulateForm(rawText) {
       if (!rawText) return;
 
+      // 電話
       const phoneMatch = rawText.match(/09\d{2}[-\s]?\d{3}[-\s]?\d{3}|0\d{1,2}[-\s]?\d{6,8}/);
       if (phoneMatch && !phoneInput.value) {
         phoneInput.value = phoneMatch[0].replace(/\s+/g, '');
       }
 
+      // 時間
       const timeMatches = rawText.match(/([01]?\d|2[0-3]):[0-5]\d/g);
       if (timeMatches && timeMatches.length > 0) {
         if (!entryTimeInput.value) entryTimeInput.value = timeMatches[0];
         if (timeMatches.length > 1 && !exitTimeInput.value) exitTimeInput.value = timeMatches[1];
       }
 
+      // 編號 / 車號
       const badgeMatch = rawText.match(/\b[A-Z0-9]{2,4}[-\s]?[A-Z0-9]{3,4}\b/i);
       if (badgeMatch && !badgeNoInput.value) {
         badgeNoInput.value = badgeMatch[0].toUpperCase();
@@ -761,6 +769,8 @@
         }
       });
     }
+
+    // ========== 事件綁定 ==========
 
     function initEvents() {
       togglePolicyBtn.addEventListener('click', () => {
