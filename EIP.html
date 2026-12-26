@@ -59,14 +59,26 @@ var AN=[["系統上線公告","新簽核系統試行中,請假與費用請改用
 var S={people:[{id:1,name:"周經理",unit:"廠內",title:"經理",dept:"廠務部",boss:11,off:false},{id:2,name:"陳課長",unit:"廠內",title:"課長",dept:"廠務部",boss:1,off:false},{id:3,name:"李組長",unit:"廠內",title:"組長",dept:"廠務部",boss:2,off:false},{id:4,name:"王小明",unit:"廠內",title:"員工",dept:"廠務部",boss:3,off:false},{id:5,name:"張小華",unit:"廠內",title:"員工",dept:"廠務部",boss:3,off:false},{id:6,name:"吳室經理",unit:"辦公室",title:"室經理",dept:"管理室",boss:11,off:false},{id:7,name:"趙副總",unit:"辦公室",title:"副總",dept:"管理室",boss:6,off:false},{id:8,name:"林主任",unit:"辦公室",title:"主任",dept:"管理室",boss:7,off:false},{id:9,name:"何小美",unit:"辦公室",title:"員工",dept:"管理室",boss:8,off:false},{id:10,name:"鄭財務",unit:"財務",title:"財務",dept:"財務部",boss:11,off:false},{id:11,name:"董事長",unit:"董事長",title:"董事長",dept:"董事會",boss:0,off:false}],fin:10,reqs:[],me:4},tab=0;
 try{var x=localStorage.getItem("eipbpm4");if(x)S=JSON.parse(x)}catch(e){}
 function save(){try{localStorage.setItem("eipbpm4",JSON.stringify(S))}catch(e){}}
-function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function now(){var d=new Date();return d.toLocaleDateString("zh-TW")+" "+d.toLocaleTimeString("zh-TW",{hour12:false,hour:"2-digit",minute:"2-digit"})}
 function P(id){return S.people.filter(function(p){return p.id===id})[0]}
 function nm(id){var p=P(id);return p?p.name:"(已刪除)"}
 function need(t,v){v=+v||0;if(t==="leave")return v<=2?1:2;return v<=10000?1:v<=50000?2:3}
+// 修正 1：簽核層數不足不再偷偷變少
+// 原本：董事長前面已經有人就直接停，鏈比需要層數短也不報錯
+// 現在：董事長可以當最後一關加進去（加完就停）；如果鏈走到底還不到需要層數，
+//      且最後一關不是董事長（例如上面沒人了），就回傳錯誤，擋下送單。
+//      例外：最後一關已經是董事長，董事長就是最終決策，層數少一關也接受。
 function route(pid,t,v){var cur=P(pid),n=need(t,v),ch=[];
-for(var i=0;i<n;i++){if(!cur||!cur.boss)break;var b=P(cur.boss);if(!b)return{err:"直屬主管資料不存在,請先修正組織主檔"};if(b.off)return{err:b.name+" 已離職,簽核路徑中斷,請先更新組織主檔"};if(b.unit==="董事長"&&ch.length)break;ch.push(b.id);cur=b}
-if(!ch.length)return{err:"此人沒有直屬主管,無法產生簽核路徑"};if(t!=="leave"){var f=P(S.fin);if(!f||f.off)return{err:"尚未設定財務簽核人或其已離職,請至組織主檔設定"};if(f.id===pid)return{err:"財務簽核人本人的單據需另訂流程"};if(ch.indexOf(f.id)<0)ch.push(f.id)}return{chain:ch}}
+for(var i=0;i<n;i++){if(!cur||!cur.boss)break;var b=P(cur.boss);if(!b)return{err:"直屬主管資料不存在,請先修正組織主檔"};if(b.off)return{err:b.name+" 已離職,簽核路徑中斷,請先更新組織主檔"};ch.push(b.id);cur=b;if(b.unit==="董事長")break}
+if(!ch.length)return{err:"此人沒有直屬主管,無法產生簽核路徑"};
+var last=P(ch[ch.length-1]);
+if(ch.length<n&&(!last||last.unit!=="董事長"))return{err:"簽核層數不足：需要 "+n+" 關，組織上只有 "+ch.length+" 關，請先調整組織主檔或層數規則"};
+if(t!=="leave"){var f=P(S.fin);if(!f||f.off)return{err:"尚未設定財務簽核人或其已離職,請至組織主檔設定"};
+// 修正 2：財務本人送費用/採購不再直接擋死
+// 原本：財務是申請人就回傳錯誤，財務永遠不能報帳
+// 現在：財務本人送單，跳過財務自己那一關，改由直屬主管（董事長）簽核
+if(f.id!==pid&&ch.indexOf(f.id)<0)ch.push(f.id)}return{chain:ch}}
 function issues(p){var r=[],b=p.boss?P(p.boss):null;
 if(!p.boss&&p.unit!=="董事長")r.push("缺直屬主管");
 if(p.boss&&!b)r.push("主管不存在");
@@ -101,21 +113,31 @@ if(tab===1){
 h='<div class="c"><h3>新增申請(申請人:'+esc(nm(S.me))+')</h3><label>類型</label><select id="ty"><option value="leave">請假</option><option value="expense">費用報銷</option><option value="purchase">採購申請</option></select><label>主旨</label><input id="ti" placeholder="例如:10/20 特休、客戶拜訪交通費"><label>請假填天數,其餘填金額(NT$)</label><input id="vl" type="number" min="0" placeholder="例如 3 或 25000"><label>事由</label><textarea id="rs" rows="2"></textarea><div class="mut" style="margin-top:8px">簽核路徑(依組織主檔自動產生):<span id="pv">請先輸入數量</span></div><button class="p" data-sub="1">送出申請</button></div><h3>我的申請</h3>'+(mine.length?mine.slice().reverse().map(function(r){return card(r)}).join(""):'<div class="mut">尚無申請</div>');
 }
 if(tab===2){
-h=p?pend().map(function(r){return card(r,'<input id="n'+r.id+'" placeholder="簽核意見(退回必填)" style="margin:8px 0"><button class="k" data-ap="'+r.id+'" data-do="1">核准</button> <button class="r" data-ap="'+r.id+'" data-do="0">退回</button>')}).join(""):'<div class="c mut">目前沒有待簽核的單據。切換成主管身分(例如李主任)可查看。</div>';
+h=p?pend().map(function(r){return card(r,'<input id="n'+r.id+'" placeholder="簽核意見(退回必填)" style="margin:8px 0"><button class="k" data-ap="'+r.id+'" data-do="1">核准</button> <button class="r" data-ap="'+r.id+'" data-do="0">退回</button>')}).join(""):'<div class="c mut">目前沒有待簽核的單據。切換成主管身分(例如林主任)可查看。</div>';
 }
 if(tab===3){h=slaBar()+(S.reqs.length?S.reqs.slice().reverse().map(function(r){return card(r)}).join(""):'<div class="c mut">尚無紀錄</div>')+'<p class="mut">每筆單據都保留完整簽核軌跡,可用於稽核。</p>'}
 if(tab===4){
 var tl=TL.map(function(t){return[t,t]});
-h='<div class="c"><h3>財務簽核人</h3><select id="fin">'+opts(S.people.filter(function(o){return !o.off}).map(function(o){return[o.id,o.name+"("+o.title+")"]}),S.fin)+'</select><div class="mut">費用報銷與採購申請,最後一關由財務核簽。</div></div><div class="c"><h3>資料檢查</h3>'+(bad?'<span class="er">有 '+bad+' 位人員資料需處理,相關人員送單時會被擋下。</span>':'<span class="ok2">組織資料檢查通過</span>')+'<div class="mut">規則:除董事長外都要有直屬主管(廠內經理、辦公室室經理、財務向董事長報告);主管職級須高於本人;主管不可離職。簽核層數依單據類型與金額決定,從申請人往上逐層找,不會往上簽到董事長(只有經理、室經理本人的單據才由董事長簽)。</div></div>'+
-'<div class="c tw"><table><tr><th>姓名</th><th>單位</th><th>職稱</th><th>部門</th><th>直屬主管</th><th>代理人</th><th>在職</th><th>檢查</th></tr>'+S.people.map(function(q){var is=issues(q);return'<tr><td>'+esc(q.name)+'</td><td><select data-pf="unit" data-pid="'+q.id+'">'+opts(Object.keys(UN).map(function(u){return[u,u]}),q.unit||"辦公室")+'</select></td><td><select data-pf="title" data-pid="'+q.id+'">'+opts(UN[q.unit||"辦公室"].map(function(t){return[t,t]}),q.title)+'</select></td><td><input data-pf="dept" data-pid="'+q.id+'" value="'+esc(q.dept)+'"></td><td><select data-pf="boss" data-pid="'+q.id+'">'+opts([[0,"(無)"]].concat(S.people.filter(function(o){return o.id!==q.id}).map(function(o){return[o.id,o.name+"("+o.title+")"]})),q.boss)+'</select></td><td><select data-pf="agent" data-pid="'+q.id+'">'+opts([[0,"(無)"]].concat(S.people.filter(function(o){return o.id!==q.id&&!o.off}).map(function(o){return[o.id,o.name+"("+o.title+")"]})),q.agent||0)+'</select></td><td><select data-pf="off" data-pid="'+q.id+'">'+opts([["false","在職"],["true","離職"]],String(q.off))+'</select></td><td>'+(is.length?'<span class="er">⚠ '+is.join("、")+'</span>':'<span class="ok2">正常</span>')+'</td></tr>'}).join("")+'</table></div>'+
-'<div class="c"><h3>新增人員</h3><div class="f4"><input id="an" placeholder="姓名"><select id="au">'+opts(Object.keys(UN).map(function(u){return[u,u]}),"廠內")+'</select><select id="at">'+opts(ALLT.map(function(t){return[t,t]}),"員工")+'</select><input id="ad" placeholder="部門"><select id="ab">'+opts([[0,"(無)"]].concat(S.people.map(function(o){return[o.id,o.name+"("+o.title+")"]})),0)+'</select></div><button class="p" data-add="1">新增</button></div>';
+h='<div class="c"><h3>財務簽核人</h3><select id="fin">'+opts(S.people.filter(function(o){return !o.off}).map(function(o){return[o.id,o.name+"("+o.title+")"]}),S.fin)+'</select><div class="mut">費用報銷與採購申請,最後一關由財務核簽。財務本人送單時，跳過財務自己那一關，改由直屬主管簽核。</div></div><div class="c"><h3>資料檢查</h3>'+(bad?'<span class="er">有 '+bad+' 位人員資料需處理,相關人員送單時會被擋下。</span>':'<span class="ok2">組織資料檢查通過</span>')+'<div class="mut">規則:除董事長外都要有直屬主管(廠內經理、辦公室室經理、財務向董事長報告);主管職級須高於本人;主管不可離職。簽核層數依單據類型與金額決定,從申請人往上逐層找,董事長是最後一關,加進去就停;如果上面沒人了還不到需要層數，送單時會直接擋下來，不會偷偷少一關。</div></div>'+
+'<div class="c tw"><table><tr><th>姓名</th><th>單位</th><th>職稱</th><th>部門</th><th>直屬主管</th><th>代理人</th><th>在職</th><th>檢查</th><th>刪除</th></tr>'+S.people.map(function(q){var is=issues(q);return'<tr><td>'+esc(q.name)+'</td><td><select data-pf="unit" data-pid="'+q.id+'">'+opts(Object.keys(UN).map(function(u){return[u,u]}),q.unit||"辦公室")+'</select></td><td><select data-pf="title" data-pid="'+q.id+'">'+opts(UN[q.unit||"辦公室"].map(function(t){return[t,t]}),q.title)+'</select></td><td><input data-pf="dept" data-pid="'+q.id+'" value="'+esc(q.dept)+'"></td><td><select data-pf="boss" data-pid="'+q.id+'">'+opts([[0,"(無)"]].concat(S.people.filter(function(o){return o.id!==q.id}).map(function(o){return[o.id,o.name+"("+o.title+")"]})),q.boss)+'</select></td><td><select data-pf="agent" data-pid="'+q.id+'">'+opts([[0,"(無)"]].concat(S.people.filter(function(o){return o.id!==q.id&&!o.off}).map(function(o){return[o.id,o.name+"("+o.title+")"]})),q.agent||0)+'</select></td><td><select data-pf="off" data-pid="'+q.id+'">'+opts([["false","在職"],["true","離職"]],String(q.off))+'</select></td><td>'+(is.length?'<span class="er">⚠ '+is.join("、")+'</span>':'<span class="ok2">正常</span>')+'</td><td><button class="r" data-del="'+q.id+'">刪除</button></td></tr>'}).join("")+'</table></div>'+
+'<div class="c"><h3>新增人員</h3><div class="f4"><input id="an" placeholder="姓名"><select id="au">'+opts(Object.keys(UN).map(function(u){return[u,u]}),"廠內")+'</select><select id="at">'+opts(UN["廠內"].map(function(t){return[t,t]}),"員工")+'</select><input id="ad" placeholder="部門"><select id="ab">'+opts([[0,"(無)"]].concat(S.people.map(function(o){return[o.id,o.name+"("+o.title+")"]})),0)+'</select></div><button class="p" data-add="1">新增</button></div>';
 }
 document.getElementById("v").innerHTML=h}
 function pv(){var t=document.getElementById("ty"),v=document.getElementById("vl"),e=document.getElementById("pv");if(!t||!e)return;if(v.value===""){e.textContent="請先輸入數量";return}var r=route(S.me,t.value,v.value);e.textContent=r.err?"⚠ "+r.err:r.chain.map(nm).join(" → ")}
+// 修正 4：新增人員時，職稱選項跟著單位走，存檔前再檢查一次
+function syncAddTitles(){var au=document.getElementById("au"),at=document.getElementById("at");if(!au||!at)return;var list=UN[au.value]||[];at.innerHTML=opts(list.map(function(t){return[t,t]}),list[0])}
 document.addEventListener("click",function(e){
 var t=e.target.closest("[data-t]");if(t){tab=+t.dataset.t;render();return}
+if(e.target.dataset.del){var id=+e.target.dataset.del,q=P(id);if(!q)return;
+if(S.reqs.some(function(r){return r.by===id||r.chain.indexOf(id)>=0})){alert("這個人有申請或簽核紀錄，不能直接刪，請先改成離職");return}
+if(S.people.some(function(o){return o.boss===id||o.agent===id})){alert("還有人把他設成主管或代理人，請先改掉再刪");return}
+if(id===S.fin){alert("他是財務簽核人，請先換一個財務簽核人再刪");return}
+if(!confirm("確定要刪除 "+q.name+" 嗎？"))return;
+S.people=S.people.filter(function(o){return o.id!==id});save();render();return}
 if(e.target.dataset.add){var n=document.getElementById("an").value.trim();if(!n){alert("請填姓名");return}
-S.people.push({id:Date.now(),name:n,unit:document.getElementById("au").value,title:document.getElementById("at").value,dept:document.getElementById("ad").value.trim(),boss:+document.getElementById("ab").value,off:false});save();render();return}
+var au=document.getElementById("au").value,at=document.getElementById("at").value;
+if(UN[au].indexOf(at)<0){alert("職稱與單位不符，請重新選擇");return}
+S.people.push({id:Date.now(),name:n,unit:au,title:at,dept:document.getElementById("ad").value.trim(),boss:+document.getElementById("ab").value,off:false});save();render();return}
 if(e.target.dataset.sub){var ti=document.getElementById("ti").value.trim(),vl=document.getElementById("vl").value,ty=document.getElementById("ty").value;
 if(!ti||vl===""||+vl<=0){alert("請填寫主旨與大於 0 的數量");return}
 var ro=route(S.me,ty,vl);if(ro.err){alert(ro.err);return}
@@ -128,6 +150,7 @@ if(!ok)r.status="已退回";else{r.step++;if(r.step>=r.chain.length)r.status="�
 save();render()}});
 document.addEventListener("change",function(e){var t=e.target;
 if(t.id==="me"){S.me=+t.value;save();render();return}
+if(t.id==="au"){syncAddTitles();return}
 if(t.id==="ty"){pv();return}if(t.id==="sla"){S.sla=+t.value;save();render();return}if(t.id==="fin"){S.fin=+t.value;save();render();return}
 if(t.dataset.pf){var q=P(+t.dataset.pid),f=t.dataset.pf;q[f]=f==="boss"||f==="agent"?+t.value:f==="off"?t.value==="true":t.value;if(f==="unit"&&UN[q.unit].indexOf(q.title)<0)q.title=UN[q.unit][0];save();render()}});
 document.addEventListener("input",function(e){if(e.target.id==="vl")pv()});
