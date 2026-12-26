@@ -4,163 +4,162 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>黑創 e-GO | 派遣員工管理系統</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* 隱藏滾動條但保持滾動 */
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        /* 黑創 e-GO V1.3 離線版（2026-12-26）
+           上一版出問題的原因：樣式是從網路載 Tailwind CDN，Muse 預覽 / 沒網路時載不到，版面就全垮了。
+           這版把全部樣式都寫在檔案裡面，不用上網也能正常顯示。功能跟修正版 V1.1 一樣。 */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif; background: #f1f5f9; color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
+        header { background: #0f172a; color: #fff; padding: 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; box-shadow: 0 4px 12px rgba(0,0,0,.15); flex-wrap: wrap; gap: 8px; }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand-name { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #34d399; }
+        .brand-tag { font-size: 12px; background: #1e293b; color: #cbd5e1; padding: 4px 8px; border-radius: 6px; }
+        .header-btns { display: flex; gap: 8px; }
+        .btn-dark { background: #334155; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+        .btn-dark:hover { background: #475569; }
+        main { flex: 1; max-width: 1280px; width: 100%; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: 1fr; gap: 24px; }
+        @media (min-width: 1024px) { main { grid-template-columns: 4fr 8fr; padding: 24px; } }
+        .panel { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 16px; display: flex; flex-direction: column; height: calc(100vh - 120px); min-height: 500px; }
+        .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .panel-head h2 { font-size: 18px; font-weight: 700; color: #334155; }
+        .btn-green { background: #059669; color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+        .btn-green:hover { background: #10b981; }
+        .btn-green.big { padding: 8px 24px; }
+        .btn-gray { background: #f1f5f9; color: #475569; border: none; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+        .btn-gray:hover { background: #e2e8f0; }
+        .btn-rose { background: #fff1f2; color: #e11d48; border: none; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+        .btn-rose:hover { background: #ffe4e6; }
+        input[type=text], input[type=tel], input[type=number], input[type=date], input[type=password], textarea { width: 100%; padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; font-family: inherit; }
+        input:focus, textarea:focus { outline: none; border-color: #059669; box-shadow: 0 0 0 2px #a7f3d0; }
+        .search { margin-bottom: 12px; }
+        .hint-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .hint { font-size: 12px; color: #94a3b8; }
+        .link-btn { background: none; border: none; font-size: 12px; color: #64748b; text-decoration: underline; cursor: pointer; }
+        #employee-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+        .emp-card { padding: 12px; border: 1px solid #f1f5f9; border-radius: 8px; cursor: pointer; display: flex; gap: 12px; align-items: center; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.05); transition: box-shadow .15s ease, border-color .15s ease; }
+        .emp-card:hover { background: #f8fafc; box-shadow: 0 6px 16px rgba(15,23,42,.10); border-color: #a7f3d0; }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; background: #059669; flex-shrink: 0; }
+        .emp-main { flex: 1; min-width: 0; }
+        .emp-name { font-weight: 700; font-size: 14px; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .emp-name span { font-size: 12px; font-weight: 400; color: #94a3b8; }
+        .emp-sub { font-size: 12px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .emp-id { font-size: 12px; color: #94a3b8; }
+        .shift-badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 9999px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; margin: 2px 2px 0 0; }
+        .view-tag { font-size: 12px; background: #ecfdf5; color: #059669; padding: 4px 8px; border-radius: 6px; font-weight: 600; flex-shrink: 0; }
+        .empty { text-align: center; color: #94a3b8; font-size: 14px; padding: 32px 0; }
+        #trash-list { margin-top: 12px; border-top: 1px solid #f1f5f9; padding-top: 12px; }
+        #trash-list.hidden { display: none; }
+        .tabs { display: flex; border-bottom: 1px solid #e2e8f0; margin-bottom: 24px; gap: 8px; font-size: 14px; font-weight: 600; }
+        .tab { padding: 8px 16px; background: none; border: none; border-bottom: 2px solid transparent; color: #64748b; cursor: pointer; font-size: 14px; font-weight: 600; }
+        .tab.active { border-bottom-color: #059669; color: #059669; font-weight: 700; }
+        .tab-content.hidden { display: none; }
+        .form-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
+        @media (min-width: 640px) { .form-grid.cols-3 { grid-template-columns: repeat(3, 1fr); } .form-grid.cols-4 { grid-template-columns: repeat(2, 1fr); } .form-grid.cols-2 { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 768px) { .form-grid.cols-4 { grid-template-columns: repeat(4, 1fr); } }
+        label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+        .field-note { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+        .id-row { display: flex; gap: 8px; }
+        .id-row button { font-size: 12px; padding: 0 8px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; cursor: pointer; }
+        .checks { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; }
+        .checks label { display: flex; align-items: center; gap: 6px; font-weight: 400; color: #1e293b; margin: 0; }
+        .form-foot { padding-top: 16px; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; }
+        .form-foot .right { display: flex; gap: 8px; margin-left: auto; }
+        #btn-delete.hidden { display: none; }
+        .trash-item { padding: 8px; border: 1px solid #f1f5f9; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; margin-bottom: 8px; }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
-
-    <!-- 頂部導覽列 -->
-    <header class="bg-slate-900 text-white p-4 shadow-lg flex justify-between items-center sticky top-0 z-50">
-        <div class="flex items-center gap-3">
-            <span class="text-xl font-bold tracking-wider text-emerald-400">黑創 e-GO</span>
-            <span class="text-xs bg-slate-800 text-slate-300 px-2 py-1 rounded">派遣人力管理 v1.0</span>
+<body>
+    <header>
+        <div class="brand">
+            <span class="brand-name">黑創 e-GO</span>
+            <span class="brand-tag">派遣人力管理 v1.3 離線版</span>
         </div>
-        <div class="flex gap-2">
-            <button onclick="exportData()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1.5 rounded transition">匯出 JSON</button>
-            <button onclick="importData()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1.5 rounded transition">匯入 JSON</button>
+        <div class="header-btns">
+            <button onclick="exportData()" class="btn-dark">匯出 JSON</button>
+            <button onclick="importData()" class="btn-dark">匯入 JSON</button>
         </div>
     </header>
 
-    <!-- 主內容區 -->
-    <main class="flex-1 max-w-7xl w-full mx-auto p-3 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-        <!-- 左側：人員列表 (3 欄) -->
-        <section class="lg:col-span-4 bg-white rounded-xl shadow-md p-4 flex flex-col h-[calc(100vh-120px)]">
-            <div class="flex justify-between items-center mb-4">
-                <h2 class="text-lg font-bold text-slate-700">人員名冊 (<span id="total-count">0</span>)</h2>
-                <button onclick="clearForm()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm px-3 py-1.5 rounded-lg font-medium shadow transition">
-                    + 新建人員
-                </button>
+    <main>
+        <section class="panel">
+            <div class="panel-head">
+                <h2>人員名冊 (<span id="total-count">0</span><span id="filtered-note" style="font-size:12px;font-weight:400;color:#94a3b8"></span>)</h2>
+                <button onclick="clearForm()" class="btn-green">+ 新建人員</button>
             </div>
-            
-            <!-- 搜尋框 -->
-            <div class="mb-3">
-                <input type="text" id="search-input" oninput="renderList()" placeholder="搜尋姓名、電話、身分證..." 
-                       class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <div class="search">
+                <input type="text" id="search-input" oninput="renderList()" placeholder="搜尋姓名、電話、身分證、部門...">
             </div>
-
-            <!-- 人員清單滾動區 -->
-            <div id="employee-list" class="flex-1 overflow-y-auto space-y-2 pr-1 no-scrollbar">
-                <!-- 動態注入人員列表卡片 -->
+            <div class="hint-row">
+                <span class="hint">身分證只顯示後 4 碼</span>
+                <button onclick="showTrash()" id="trash-btn" class="link-btn">已刪除 (0)</button>
+            </div>
+            <div id="employee-list"></div>
+            <div id="trash-list" class="hidden">
+                <div style="font-size:12px;font-weight:700;color:#64748b;margin-bottom:8px">已刪除（點還原可以救回來）</div>
+                <div id="trash-items"></div>
             </div>
         </section>
 
-        <!-- 右側：詳細表單 (8 欄) -->
-        <section class="lg:col-span-8 bg-white rounded-xl shadow-md p-4 md:p-6 flex flex-col h-[calc(100vh-120px)] overflow-y-auto">
-            
-            <!-- 表單頁籤 (Tabs) -->
-            <div class="flex border-b border-slate-200 mb-6 gap-2 text-sm font-medium">
-                <button type="button" onclick="switchTab('basic')" id="tab-basic" class="py-2 px-4 border-b-2 border-emerald-500 text-emerald-600 font-bold">基本資料</button>
-                <button type="button" onclick="switchTab('job')" id="tab-job" class="py-2 px-4 text-slate-500 hover:text-slate-800">派遣與排班</button>
-                <button type="button" onclick="switchTab('salary')" id="tab-salary" class="py-2 px-4 text-slate-500 hover:text-slate-800">薪資與條件</button>
+        <section class="panel" style="overflow-y:auto">
+            <div class="tabs">
+                <button type="button" onclick="switchTab('basic')" id="tab-basic" class="tab active">基本資料</button>
+                <button type="button" onclick="switchTab('job')" id="tab-job" class="tab">派遣與排班</button>
+                <button type="button" onclick="switchTab('salary')" id="tab-salary" class="tab">薪資與條件</button>
             </div>
 
-            <!-- 表單內容 -->
-            <form id="emp-form" onsubmit="saveEmployee(event)" class="space-y-6 flex-1">
+            <form id="emp-form" onsubmit="saveEmployee(event)" style="flex:1;display:flex;flex-direction:column">
                 <input type="hidden" id="emp-id">
 
-                <!-- Tab 1: 基本資料 -->
-                <div id="content-basic" class="tab-content space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">履歷編號</label>
-                            <input type="text" id="code" required placeholder="A0001" class="w-full p-2 border border-slate-200 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">姓名</label>
-                            <input type="text" id="name" required placeholder="請輸入姓名" class="w-full p-2 border border-slate-200 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">身分證字號</label>
-                            <input type="text" id="id-card" placeholder="A123456789" class="w-full p-2 border border-slate-200 rounded-lg text-sm">
+                <div id="content-basic" class="tab-content">
+                    <div class="form-grid cols-3">
+                        <div><label>履歷編號</label><input type="text" id="code" required placeholder="A0001"></div>
+                        <div><label>姓名</label><input type="text" id="name" required placeholder="請輸入姓名"></div>
+                        <div><label>身分證字號</label>
+                            <div class="id-row">
+                                <input type="password" id="id-card" placeholder="A123456789" autocomplete="off">
+                                <button type="button" onclick="toggleIdCard()" id="idcard-eye">顯示</button>
+                            </div>
+                            <p class="field-note">預設隱藏，格式：A 開頭 + 1 或 2 + 8 個數字</p>
                         </div>
                     </div>
-
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">手機號碼</label>
-                            <input type="tel" id="mobile" placeholder="0912345678" class="w-full p-2 border border-slate-200 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">市話</label>
-                            <input type="tel" id="phone" class="w-full p-2 border border-slate-200 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">身高 (cm)</label>
-                            <input type="number" id="height" placeholder="175" class="w-full p-2 border border-slate-200 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">體重 (kg)</label>
-                            <input type="number" id="weight" placeholder="70" class="w-full p-2 border border-slate-200 rounded-lg text-sm">
-                        </div>
+                    <div class="form-grid cols-4">
+                        <div><label>手機號碼</label><input type="tel" id="mobile" placeholder="0912345678"></div>
+                        <div><label>市話</label><input type="tel" id="phone"></div>
+                        <div><label>身高 (cm)</label><input type="number" id="height" placeholder="175"></div>
+                        <div><label>體重 (kg)</label><input type="number" id="weight" placeholder="70"></div>
                     </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">戶籍/現居地址</label>
-                        <input type="text" id="address" placeholder="請輸入完整地址" class="w-full p-2 border border-slate-200 rounded-lg text-sm">
-                    </div>
+                    <div><label>戶籍/現居地址</label><input type="text" id="address" placeholder="請輸入完整地址"></div>
                 </div>
 
-                <!-- Tab 2: 派遣與排班 -->
-                <div id="content-job" class="tab-content hidden space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">服務部門 / 案場</label>
-                            <input type="text" id="dept" placeholder="例如：安衛組 / 駐衛廠區" class="w-full p-2 border border-slate-200 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">可上班日</label>
-                            <input type="date" id="start-date" class="w-full p-2 border border-slate-200 rounded-lg text-sm">
-                        </div>
+                <div id="content-job" class="tab-content hidden">
+                    <div class="form-grid cols-2">
+                        <div><label>服務部門 / 案場</label><input type="text" id="dept" placeholder="例如：安衛組 / 駐衛廠區"></div>
+                        <div><label>可上班日</label><input type="date" id="start-date"></div>
                     </div>
-
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-2">配合班別</label>
-                        <div class="flex flex-wrap gap-4 text-sm">
-                            <label class="flex items-center gap-1.5"><input type="checkbox" name="shift" value="日班" class="rounded text-emerald-600"> 日班</label>
-                            <label class="flex items-center gap-1.5"><input type="checkbox" name="shift" value="夜班" class="rounded text-emerald-600"> 夜班</label>
-                            <label class="flex items-center gap-1.5"><input type="checkbox" name="shift" value="輪班" class="rounded text-emerald-600"> 輪班</label>
-                            <label class="flex items-center gap-1.5"><input type="checkbox" name="shift" value="12小時制" class="rounded text-emerald-600"> 12小時制</label>
+                        <label>配合班別</label>
+                        <div class="checks">
+                            <label><input type="checkbox" name="shift" value="日班"> 日班</label>
+                            <label><input type="checkbox" name="shift" value="夜班"> 夜班</label>
+                            <label><input type="checkbox" name="shift" value="輪班"> 輪班</label>
+                            <label><input type="checkbox" name="shift" value="12小時制"> 12小時制</label>
                         </div>
                     </div>
                 </div>
 
-                <!-- Tab 3: 薪資與條件 -->
-                <div id="content-salary" class="tab-content hidden space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">期望薪資/時薪</label>
-                            <input type="text" id="salary" placeholder="例如：月薪 38,000 / 時薪 200" class="w-full p-2 border border-slate-200 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">交通工具</label>
-                            <input type="text" id="vehicle" placeholder="機車 / 汽車" class="w-full p-2 border border-slate-200 rounded-lg text-sm">
-                        </div>
+                <div id="content-salary" class="tab-content hidden">
+                    <div class="form-grid cols-2">
+                        <div><label>期望薪資/時薪</label><input type="text" id="salary" placeholder="例如：月薪 38,000 / 時薪 200"></div>
+                        <div><label>交通工具</label><input type="text" id="vehicle" placeholder="機車 / 汽車"></div>
                     </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">專長與備註</label>
-                        <textarea id="notes" rows="3" placeholder="例如：具備防火管理人證照、CQB/特勤背景..." class="w-full p-2 border border-slate-200 rounded-lg text-sm"></textarea>
-                    </div>
+                    <div><label>專長與備註</label><textarea id="notes" rows="3" placeholder="例如：具備防火管理人證照、CQB/特勤背景..."></textarea></div>
                 </div>
 
-                <!-- 儲存與刪除按鈕 -->
-                <div class="pt-4 border-t border-slate-100 flex justify-between items-center">
-                    <button type="button" onclick="deleteEmployee()" id="btn-delete" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-sm px-4 py-2 rounded-lg font-medium transition hidden">
-                        刪除資料
-                    </button>
-                    <div class="flex gap-2 ml-auto">
-                        <button type="button" onclick="clearForm()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm px-4 py-2 rounded-lg font-medium transition">
-                            取消/重置
-                        </button>
-                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm px-6 py-2 rounded-lg font-medium shadow transition">
-                            儲存人員資料
-                        </button>
+                <div class="form-foot">
+                    <button type="button" onclick="deleteEmployee()" id="btn-delete" class="btn-rose hidden">刪除資料</button>
+                    <div class="right">
+                        <button type="button" onclick="clearForm()" class="btn-gray">取消/重置</button>
+                        <button type="submit" class="btn-green big">儲存人員資料</button>
                     </div>
                 </div>
             </form>
@@ -168,67 +167,114 @@
     </main>
 
     <script>
-        // 本地 LocalStorage 資料儲存 Key
+        // 黑創 e-GO — 修正版 V1.1 的功能 + V1.3 離線樣式（2026-12-26）
+        // 修了：1) 搜尋真的包含身分證、部門；人數顯示總人數，搜尋時另外顯示符合幾人
+        //       2) 身分證預設隱藏，名冊只顯示後 4 碼
+        //       3) 儲存前檢查：編號重複、身分證重複、身分證格式、手機格式
+        //       4) 匯入前先自動備份現有資料、要你確認筆數才覆蓋、檢查每筆有姓名
+        //       5) 刪除改成移到「已刪除」，可以還原，不會直接不見
+        //       6) 名字、部門等輸出做跳脫
         const STORAGE_KEY = 'obsidian_dispatch_employees';
-        let employees = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        const TRASH_KEY = 'obsidian_dispatch_employees_trash';
+        const BACKUP_KEY = 'obsidian_dispatch_employees_backup';
+        let employees = [];
+        let trash = [];
+        try { employees = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch (e) { employees = []; }
+        try { trash = JSON.parse(localStorage.getItem(TRASH_KEY)) || []; } catch (e) { trash = []; }
+        if (!Array.isArray(employees)) employees = [];
+        if (!Array.isArray(trash)) trash = [];
 
-        // 初始化
-        document.addEventListener('DOMContentLoaded', () => {
-            renderList();
-        });
+        function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+        function maskId(id){ if(!id) return ''; return id.length>=4 ? '****'+id.slice(-4) : '****'; }
+        function persist(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(employees)); localStorage.setItem(TRASH_KEY, JSON.stringify(trash)); }
 
-        // 切換 Tab
+        document.addEventListener('DOMContentLoaded', () => { renderList(); });
+
         function switchTab(tabName) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            document.querySelectorAll('[id^="tab-"]').forEach(el => {
-                el.classList.remove('border-b-2', 'border-emerald-500', 'text-emerald-600', 'font-bold');
-                el.classList.add('text-slate-500');
-            });
-
-            document.getElementById(`content-${tabName}`).classList.remove('hidden');
-            const activeTab = document.getElementById(`tab-${tabName}`);
-            activeTab.classList.add('border-b-2', 'border-emerald-500', 'text-emerald-600', 'font-bold');
-            activeTab.classList.remove('text-slate-500');
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            document.getElementById('content-'+tabName).classList.remove('hidden');
+            document.getElementById('tab-'+tabName).classList.add('active');
         }
 
-        // 渲染左側名冊
+        function toggleIdCard(){
+            const el=document.getElementById('id-card');
+            const btn=document.getElementById('idcard-eye');
+            if(el.type==='password'){ el.type='text'; btn.textContent='隱藏'; }
+            else { el.type='password'; btn.textContent='顯示'; }
+        }
+
         function renderList() {
             const listEl = document.getElementById('employee-list');
-            const keyword = document.getElementById('search-input').value.toLowerCase();
+            const keyword = (document.getElementById('search-input').value || '').toLowerCase().trim();
             listEl.innerHTML = '';
-
-            const filtered = employees.filter(emp => 
+            const filtered = !keyword ? employees : employees.filter(emp =>
                 (emp.name && emp.name.toLowerCase().includes(keyword)) ||
                 (emp.code && emp.code.toLowerCase().includes(keyword)) ||
-                (emp.mobile && emp.mobile.includes(keyword))
+                (emp.mobile && emp.mobile.includes(keyword)) ||
+                (emp.idCard && emp.idCard.toLowerCase().includes(keyword)) ||
+                (emp.dept && emp.dept.toLowerCase().includes(keyword))
             );
-
-            document.getElementById('total-count').innerText = filtered.length;
-
+            document.getElementById('total-count').innerText = employees.length;
+            document.getElementById('filtered-note').innerText = keyword ? '，符合 '+filtered.length+' 人' : '';
+            document.getElementById('trash-btn').innerText = '已刪除 ('+trash.length+')';
+            if (filtered.length === 0) {
+                listEl.innerHTML = '<p class="empty">'+(keyword ? '沒有符合的人員' : '目前沒有人員，請按「+ 新建人員」')+'</p>';
+                return;
+            }
             filtered.forEach(emp => {
                 const card = document.createElement('div');
-                card.className = 'p-3 border border-slate-100 rounded-lg hover:bg-slate-50 cursor-pointer transition flex justify-between items-center shadow-sm';
+                card.className = 'emp-card';
                 card.onclick = () => loadEmployee(emp.id);
-                card.innerHTML = `
-                    <div>
-                        <div class="font-bold text-slate-800 text-sm">${emp.name || '未命名'} <span class="text-xs font-normal text-slate-400">(${emp.code || '無編號'})</span></div>
-                        <div class="text-xs text-slate-500">${emp.mobile || '無電話'} | ${emp.dept || '未分配部門'}</div>
-                    </div>
-                    <span class="text-xs bg-emerald-50 text-emerald-600 px-2 py-1 rounded font-medium">查看</span>
-                `;
+                const initial = (emp.name || '?').trim().charAt(0);
+                const shifts = (emp.shifts || []).map(function(s){return '<span class="shift-badge">'+esc(s)+'</span>'}).join('');
+                card.innerHTML =
+                    '<div class="avatar">'+esc(initial)+'</div>' +
+                    '<div class="emp-main">' +
+                        '<div class="emp-name">'+esc(emp.name || '未命名')+' <span>('+esc(emp.code || '無編號')+')</span></div>' +
+                        '<div class="emp-sub">'+esc(emp.mobile || '無電話')+' | '+esc(emp.dept || '未分配部門')+'</div>' +
+                        (emp.idCard ? '<div class="emp-id">身分證 '+esc(maskId(emp.idCard))+'</div>' : '') +
+                        (shifts ? '<div>'+shifts+'</div>' : '') +
+                    '</div>' +
+                    '<span class="view-tag">查看</span>';
                 listEl.appendChild(card);
             });
         }
 
-        // 載入資料到表單
+        function showTrash(){
+            const box=document.getElementById('trash-list');
+            const items=document.getElementById('trash-items');
+            box.classList.toggle('hidden');
+            if (box.classList.contains('hidden')) return;
+            if (!trash.length) { items.innerHTML='<p class="hint">沒有已刪除的人員</p>'; return; }
+            items.innerHTML='';
+            trash.forEach(function(emp){
+                const d=document.createElement('div');
+                d.className='trash-item';
+                d.innerHTML='<span>'+esc(emp.name||'未命名')+' ('+esc(emp.code||'')+')</span>';
+                const b=document.createElement('button');
+                b.className='link-btn'; b.textContent='還原'; b.style.color='#059669';
+                b.onclick=function(){ restoreEmployee(emp.id); };
+                d.appendChild(b); items.appendChild(d);
+            });
+        }
+        function restoreEmployee(id){
+            const i=trash.findIndex(function(e){return e.id===id});
+            if(i<0) return;
+            const emp=trash.splice(i,1)[0];
+            employees.push(emp); persist(); renderList();
+            document.getElementById('trash-list').classList.add('hidden');
+        }
+
         function loadEmployee(id) {
             const emp = employees.find(e => e.id === id);
             if (!emp) return;
-
             document.getElementById('emp-id').value = emp.id;
             document.getElementById('code').value = emp.code || '';
             document.getElementById('name').value = emp.name || '';
-            document.getElementById('id-card').value = emp.idCard || '';
+            const idEl=document.getElementById('id-card');
+            idEl.value = emp.idCard || ''; idEl.type='password';
+            document.getElementById('idcard-eye').textContent='顯示';
             document.getElementById('mobile').value = emp.mobile || '';
             document.getElementById('phone').value = emp.phone || '';
             document.getElementById('height').value = emp.height || '';
@@ -239,106 +285,110 @@
             document.getElementById('salary').value = emp.salary || '';
             document.getElementById('vehicle').value = emp.vehicle || '';
             document.getElementById('notes').value = emp.notes || '';
-
-            // Checkbox 班別
             const shifts = emp.shifts || [];
-            document.querySelectorAll('input[name="shift"]').forEach(cb => {
-                cb.checked = shifts.includes(cb.value);
-            });
-
+            document.querySelectorAll('input[name="shift"]').forEach(cb => { cb.checked = shifts.includes(cb.value); });
             document.getElementById('btn-delete').classList.remove('hidden');
             switchTab('basic');
         }
 
-        // 儲存資料
         function saveEmployee(e) {
             e.preventDefault();
             const id = document.getElementById('emp-id').value || Date.now().toString();
-
+            const code = document.getElementById('code').value.trim();
+            const name = document.getElementById('name').value.trim();
+            const idCard = document.getElementById('id-card').value.trim().toUpperCase();
+            const mobile = document.getElementById('mobile').value.trim();
+            if (!name) { alert('請填姓名'); return; }
+            if (!code) { alert('請填履歷編號'); return; }
+            if (employees.some(function(x){return x.id!==id && x.code===code})) { alert('履歷編號 '+code+' 已經有人用了，請換一個'); return; }
+            if (idCard) {
+                if (!/^[A-Z][12]\d{8}$/.test(idCard)) { alert('身分證格式不對：第一碼是英文字母，第二碼是 1 或 2，後面 8 個數字'); return; }
+                if (employees.some(function(x){return x.id!==id && (x.idCard||'').toUpperCase()===idCard})) { alert('這個身分證字號已經有人用了'); return; }
+            }
+            if (mobile && !/^09\d{8}$/.test(mobile)) { alert('手機格式不對：09 開頭，共 10 碼'); return; }
             const selectedShifts = Array.from(document.querySelectorAll('input[name="shift"]:checked')).map(cb => cb.value);
-
             const empData = {
-                id: id,
-                code: document.getElementById('code').value,
-                name: document.getElementById('name').value,
-                idCard: document.getElementById('id-card').value,
-                mobile: document.getElementById('mobile').value,
-                phone: document.getElementById('phone').value,
+                id: id, code: code, name: name, idCard: idCard,
+                mobile: mobile,
+                phone: document.getElementById('phone').value.trim(),
                 height: document.getElementById('height').value,
                 weight: document.getElementById('weight').value,
-                address: document.getElementById('address').value,
-                dept: document.getElementById('dept').value,
+                address: document.getElementById('address').value.trim(),
+                dept: document.getElementById('dept').value.trim(),
                 startDate: document.getElementById('start-date').value,
-                salary: document.getElementById('salary').value,
-                vehicle: document.getElementById('vehicle').value,
-                notes: document.getElementById('notes').value,
+                salary: document.getElementById('salary').value.trim(),
+                vehicle: document.getElementById('vehicle').value.trim(),
+                notes: document.getElementById('notes').value.trim(),
                 shifts: selectedShifts
             };
-
             const index = employees.findIndex(e => e.id === id);
-            if (index > -1) {
-                employees[index] = empData;
-            } else {
-                employees.push(empData);
-            }
-
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(employees));
+            if (index > -1) employees[index] = empData; else employees.push(empData);
+            persist();
             renderList();
             clearForm();
             alert('人員資料已成功儲存！');
         }
 
-        // 清空表單
         function clearForm() {
             document.getElementById('emp-form').reset();
             document.getElementById('emp-id').value = '';
+            document.getElementById('id-card').type='password';
+            document.getElementById('idcard-eye').textContent='顯示';
             document.getElementById('btn-delete').classList.add('hidden');
             switchTab('basic');
         }
 
-        // 刪除人員
         function deleteEmployee() {
             const id = document.getElementById('emp-id').value;
             if (!id) return;
-
-            if (confirm('確定要刪除這筆人員資料嗎？')) {
+            const emp = employees.find(function(e){return e.id===id});
+            if (!emp) return;
+            if (confirm('確定要刪除「'+(emp.name||'')+'」嗎？會先移到「已刪除」，還可以還原。')) {
                 employees = employees.filter(e => e.id !== id);
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(employees));
+                trash.unshift(emp);
+                persist();
                 renderList();
                 clearForm();
             }
         }
 
-        // 匯出 JSON 備份
-        function exportData() {
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(employees, null, 2));
-            const downloadAnchor = document.createElement('a');
-            downloadAnchor.setAttribute("href", dataStr);
-            downloadAnchor.setAttribute("download", `dispatch_employees_${new Date().toISOString().slice(0,10)}.json`);
-            document.body.appendChild(downloadAnchor);
-            downloadAnchor.click();
-            downloadAnchor.remove();
+        function downloadJson(filename, data){
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
+            const a = document.createElement('a');
+            a.setAttribute("href", dataStr);
+            a.setAttribute("download", filename);
+            document.body.appendChild(a); a.click(); a.remove();
         }
 
-        // 匯入 JSON
+        function exportData() {
+            if (!confirm('匯出的檔案裡面有身分證、電話、地址等個資，請不要用 LINE 隨便傳給別人，確定要匯出嗎？')) return;
+            downloadJson('dispatch_employees_'+new Date().toISOString().slice(0,10)+'.json', employees);
+        }
+
         function importData() {
             const input = document.createElement('input');
             input.type = 'file';
             input.accept = 'application/json';
             input.onchange = e => {
                 const file = e.target.files[0];
+                if (!file) return;
                 const reader = new FileReader();
                 reader.readAsText(file, 'UTF-8');
                 reader.onload = readerEvent => {
                     try {
                         const content = JSON.parse(readerEvent.target.result);
-                        if (Array.isArray(content)) {
-                            employees = content;
-                            localStorage.setItem(STORAGE_KEY, JSON.stringify(employees));
-                            renderList();
-                            clearForm();
-                            alert('資料匯入成功！');
-                        }
+                        if (!Array.isArray(content)) { alert('檔案格式錯誤：裡面不是人員清單'); return; }
+                        const bad = content.filter(function(x){return !x || !x.name});
+                        if (bad.length) { alert('檔案裡有 '+bad.length+' 筆沒有姓名，匯入已取消，請先修好檔案'); return; }
+                        const codes = content.map(function(x){return x.code}).filter(Boolean);
+                        if (new Set(codes).size !== codes.length) { alert('檔案裡面編號有重複，匯入已取消'); return; }
+                        localStorage.setItem(BACKUP_KEY, JSON.stringify({at:new Date().toISOString(), employees: employees}));
+                        if (!confirm('匯入 '+content.length+' 筆人員，會覆蓋現在的 '+employees.length+' 筆。\n現有資料已經先自動備份在瀏覽器裡，確定要覆蓋嗎？')) return;
+                        employees = content;
+                        persist();
+                        renderList();
+                        clearForm();
+                        alert('資料匯入成功！');
                     } catch (err) {
                         alert('檔案格式錯誤！');
                     }
