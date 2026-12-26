@@ -3,137 +3,70 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WHITE HAT // DEFENDER REAL-TIME ACTIVE</title>
+    <title>WHITE HAT // DEFENDER V2</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: 'Courier New', Courier, monospace, 'PingFang TC';
-            background-color: #03070c;
-            color: #00ffaa;
-            padding: 15px;
-            overflow-x: hidden;
-        }
-        .header {
-            border: 1px solid #00d2ff;
-            background: rgba(0, 20, 35, 0.8);
-            padding: 12px;
-            margin-bottom: 15px;
-            box-shadow: 0 0 15px rgba(0, 210, 255, 0.4);
-            border-radius: 4px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .title-group { text-align: left; }
-        .title {
-            font-size: 22px;
-            font-weight: bold;
-            color: #00d2ff;
-            letter-spacing: 3px;
-            text-shadow: 0 0 8px #00d2ff;
-        }
-        .fs-btn {
-            background: transparent;
-            border: 1px dashed #00d2ff;
-            color: #00d2ff;
-            padding: 6px 12px;
-            font-size: 11px;
-            font-family: monospace;
-            cursor: pointer;
-            border-radius: 3px;
-        }
+        body { font-family: 'Courier New', Courier, monospace, 'PingFang TC'; background-color: #03070c; color: #00ffaa; padding: 15px; overflow-x: hidden; }
+        .header { border: 1px solid #00d2ff; background: rgba(0, 20, 35, 0.8); padding: 12px; margin-bottom: 15px; box-shadow: 0 0 15px rgba(0, 210, 255, 0.4); border-radius: 4px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .title { font-size: 22px; font-weight: bold; color: #00d2ff; letter-spacing: 3px; text-shadow: 0 0 8px #00d2ff; }
+        .fs-btn { background: transparent; border: 1px dashed #00d2ff; color: #00d2ff; padding: 6px 12px; font-size: 11px; font-family: monospace; cursor: pointer; border-radius: 3px; }
         .fs-btn:hover { background: #00d2ff; color: #03070c; box-shadow: 0 0 8px #00d2ff; }
-        .module {
-            background: rgba(8, 16, 28, 0.85);
-            border: 1px solid #162d4a;
-            border-radius: 4px;
-            padding: 15px;
-            margin-bottom: 15px;
-        }
-        .mod-title {
-            font-size: 11px;
-            color: #829ab1;
-            margin-bottom: 12px;
-            font-weight: bold;
-            letter-spacing: 1px;
-            border-left: 3px solid #00d2ff;
-            padding-left: 6px;
-        }
+        .module { background: rgba(8, 16, 28, 0.85); border: 1px solid #162d4a; border-radius: 4px; padding: 15px; margin-bottom: 15px; }
+        .mod-title { font-size: 11px; color: #829ab1; margin-bottom: 12px; font-weight: bold; letter-spacing: 1px; border-left: 3px solid #00d2ff; padding-left: 6px; }
         .main-grid { display: grid; grid-template-columns: 1fr; gap: 15px; margin-bottom: 15px; }
         @media (min-width: 768px) { .main-grid { grid-template-columns: 2fr 1fr; } }
-        .terminal {
-            background: #010307;
-            border: 1px solid #1a3154;
-            padding: 12px;
-            font-size: 11px;
-            color: #a0aec0;
-            height: 220px;
-            overflow-y: auto;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.9);
-        }
-        .metrics-section {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            background: rgba(4, 8, 15, 0.6);
-            padding: 12px;
-            border: 1px dashed #1c3d5a;
-        }
-        .metric-card {
-            text-align: center;
-            padding: 8px;
-            border: 1px solid #102540;
-            background: rgba(2, 5, 10, 0.8);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
+        .terminal { background: #010307; border: 1px solid #1a3154; padding: 12px; font-size: 11px; color: #a0aec0; height: 220px; overflow-y: auto; box-shadow: inset 0 0 10px rgba(0,0,0,0.9); }
+        .metrics-section { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: rgba(4, 8, 15, 0.6); padding: 12px; border: 1px dashed #1c3d5a; }
+        .metric-card { text-align: center; padding: 8px; border: 1px solid #102540; background: rgba(2, 5, 10, 0.8); display: flex; flex-direction: column; justify-content: center; align-items: center; }
         .chart-box { height: 50px; width: 100%; display: flex; align-items: flex-end; justify-content: space-around; }
         .bar { width: 6px; background: #00d2ff; height: 20%; animation: bounce 1.5s ease-in-out infinite alternate; }
         .bar:nth-child(2) { animation-delay: 0.2s; background: #00ffaa; }
         .bar:nth-child(3) { animation-delay: 0.4s; }
         .bar:nth-child(4) { animation-delay: 0.1s; background: #00ffaa; }
-        .radar-box {
-            position: relative;
-            width: 50px; height: 50px;
-            border: 1px solid #00ffaa;
-            border-radius: 50%;
-            overflow: hidden;
-        }
-        .radar-box::after {
-            content: ''; position: absolute; width: 100%; height: 100%; top: 0; left: 0;
-            background: linear-gradient(45deg, rgba(0,255,170,0.4) 0%, transparent 50%);
-            transform-origin: 0% 0%; animation: radar-scan 2s linear infinite;
-        }
+        .radar-box { position: relative; width: 50px; height: 50px; border: 1px solid #00ffaa; border-radius: 50%; overflow: hidden; }
+        .radar-box::after { content: ''; position: absolute; width: 100%; height: 100%; top: 0; left: 0; background: linear-gradient(45deg, rgba(0,255,170,0.4) 0%, transparent 50%); transform-origin: 0% 0%; animation: radar-scan 2s linear infinite; }
         @keyframes bounce { 0% { height: 15%; } 100% { height: 85%; } }
         @keyframes radar-scan { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         .metric-val { font-size: 20px; font-weight: bold; color: #00ffaa; margin-top: 5px; }
         .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .btn {
-            background: #001925; border: 1px solid #00ffaa; color: #00ffaa;
-            padding: 12px; font-family: monospace; font-weight: bold; cursor: pointer;
-        }
+        .btn { background: #001925; border: 1px solid #00ffaa; color: #00ffaa; padding: 12px; font-family: monospace; font-weight: bold; cursor: pointer; }
         .btn:hover { background: #00ffaa; color: #03070c; box-shadow: 0 0 10px #00ffaa; }
         .btn-danger { border-color: #ff0055; color: #ff0055; background: #20000b; }
         .btn-danger:hover { background: #ff0055; color: #03070c; box-shadow: 0 0 10px #ff0055; }
+        .btn-small { padding: 4px 8px; font-size: 11px; }
         .analysis-box { background: #010307; border: 1px solid #162d4a; padding: 10px; font-size: 11px; color: #00d2ff; min-height: 60px; }
+        table { width: 100%; border-collapse: collapse; font-size: 11px; }
+        th, td { padding: 6px 8px; text-align: left; border-bottom: 1px solid #162d4a; }
+        th { color: #829ab1; }
+        input { background: #010307; border: 1px solid #1a3154; color: #00ffaa; padding: 8px; font-family: monospace; font-size: 12px; }
+        .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+        .tag-auto { color: #f59e0b; }
+        .tag-manual { color: #ff0055; }
     </style>
 </head>
 <body>
-
     <div class="header">
-        <div class="title-group">
-            <div class="title">🛡️ WHITE-HAT DEFENDER (LIVE AGENT)</div>
-            <div style="font-size: 9px; color: #486581; margin-top: 4px;">LOCAL FIREWALL INTEGRATION ACTIVE</div>
+        <div>
+            <div class="title">🛡️ WHITE-HAT DEFENDER V2</div>
+            <div style="font-size: 9px; color: #486581; margin-top: 4px;">LOCAL FIREWALL INTEGRATION ACTIVE · <span id="dryRunTag">—</span></div>
         </div>
         <button class="fs-btn" onclick="toggleFullscreen()">[ 🖥️ FULLSCREEN ]</button>
     </div>
 
     <div class="module">
+        <div class="mod-title">AGENT 連線 // TOKEN（只存在你這台瀏覽器，不會傳到別的地方）</div>
+        <div class="row">
+            <input id="tokenInput" type="password" placeholder="WHITEHAT_TOKEN" style="flex:1;min-width:200px">
+            <button class="btn btn-small" onclick="saveToken()">儲存 TOKEN</button>
+            <span id="tokenState" style="font-size:11px;color:#829ab1"></span>
+        </div>
+        <div style="font-size:11px;color:#829ab1">Agent 啟動前要先設環境變數 WHITEHAT_TOKEN，兩邊要一樣。沒改的話預設是 change-me-please，正式用一定要改。</div>
+    </div>
+
+    <div class="module">
         <div class="mod-title">LIVE TRAFFIC LOGS // 即時流量監控</div>
         <div class="main-grid">
-            <div class="terminal" id="logTerminal">> 白帽聯防系統：已成功對接本機核心 Agent...</div>
+            <div class="terminal" id="logTerminal">> 白帽聯防系統 V2：已成功對接本機核心 Agent...</div>
             <div class="metrics-section">
                 <div class="metric-card">
                     <div style="font-size: 9px; color: #627d98;">Traffic Vol.</div>
@@ -157,6 +90,24 @@
             <button class="btn" onclick="generateTraffic()">模擬正常連線 (Traffic)</button>
             <button class="btn btn-danger" onclick="triggerRealBlock()">觸發防火牆真實封鎖 (Test Block)</button>
         </div>
+        <div style="font-size:11px;color:#829ab1;margin-top:8px" id="autoRuleText">自動封鎖規則：載入中…</div>
+    </div>
+
+    <div class="module">
+        <div class="mod-title">BLOCKED LIST // 已封鎖 IP（點解封就真的刪防火牆規則）</div>
+        <table>
+            <thead><tr><th>IP</th><th>原因</th><th>時間</th><th>方式</th><th></th></tr></thead>
+            <tbody id="blockedBody"><tr><td colspan="5">載入中…</td></tr></tbody>
+        </table>
+    </div>
+
+    <div class="module">
+        <div class="mod-title">WHITELIST // 白名單（這些 IP 永遠不會被封）</div>
+        <div class="row">
+            <input id="wlInput" placeholder="例如 192.168.1.100" style="flex:1;min-width:160px">
+            <button class="btn btn-small" onclick="addWhitelist()">加入白名單</button>
+        </div>
+        <div id="wlList" style="font-size:11px"></div>
     </div>
 
     <div class="module">
@@ -164,11 +115,30 @@
         <div class="analysis-box" id="analysisTerminal">> 等待資安防禦指令...</div>
     </div>
 
+    <div class="module">
+        <div class="mod-title">AUDIT LOG // 封鎖 / 解封鎖紀錄</div>
+        <div class="analysis-box" id="auditBox" style="min-height:80px">> 尚無紀錄</div>
+    </div>
+
 <script>
     const AGENT_URL = "http://127.0.0.1:5000/api/metrics";
+    const API = "http://127.0.0.1:5000";
+    let token = localStorage.getItem('whitehat_token') || '';
+
+    function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+    function logLine(html){const t=document.getElementById('logTerminal');t.innerHTML+='<br>'+html;t.scrollTop=t.scrollHeight;}
+
+    function saveToken(){
+        token=document.getElementById('tokenInput').value.trim();
+        localStorage.setItem('whitehat_token', token);
+        document.getElementById('tokenState').textContent = token ? '已儲存（只存在這台瀏覽器）' : '未設定';
+        fetchMetricsFromAgent();
+    }
 
     window.onload = function() {
-        // 每 2 秒自動跟背景 Python 同步一次真實數據
+        document.getElementById('tokenInput').value = token;
+        document.getElementById('tokenState').textContent = token ? '已儲存' : '未設定（先填 TOKEN 再封鎖）';
+        fetchMetricsFromAgent();
         setInterval(fetchMetricsFromAgent, 2000);
     };
 
@@ -178,34 +148,87 @@
             .then(data => {
                 document.getElementById('countLogs').innerText = data.logs;
                 document.getElementById('countBlocked').innerText = data.blocked;
-                document.getElementById('analysisTerminal').innerHTML = `> [本機連線成功] 真實同步時間: ${new Date().toLocaleTimeString()}<br>> 當前底層防禦牆規則已生效。`;
+                document.getElementById('dryRunTag').innerText = data.dry_run ? '模擬模式（沒有真的改防火牆）' : '真實模式（Windows 防火牆）';
+                document.getElementById('autoRuleText').innerText = '自動封鎖規則：' + data.auto_window + ' 秒內 ' + data.auto_threshold + ' 次惡意命中就自動封鎖';
+                document.getElementById('analysisTerminal').innerHTML = '> [本機連線成功] 真實同步時間: ' + new Date().toLocaleTimeString() + '<br>> 當前底層防禦牆規則已生效。';
+                renderBlocked(data.blocked_list || {});
+                renderWhitelist(data.whitelist || []);
+                renderAudit(data.audit || []);
             })
             .catch(err => {
-                document.getElementById('analysisTerminal').innerHTML = `<span style="color:#ff0055">> [連線失敗] 請確保 Python agent.py 已用系統管理員身分啟動！</span>`;
+                document.getElementById('analysisTerminal').innerHTML = '<span style="color:#ff0055">> [連線失敗] 請確保 Python agent.py 已用系統管理員身分啟動！</span>';
             });
     }
 
-    function generateTraffic() {
-        const term = document.getElementById('logTerminal');
-        term.innerHTML += `<br><span style="color:#a0aec0">[${new Date().toLocaleTimeString()}] INFO: 192.168.1.55 -> GET /index.html</span>`;
-        term.scrollTop = term.scrollHeight;
+    function renderBlocked(list){
+        const body=document.getElementById('blockedBody');
+        const ips=Object.keys(list);
+        if(!ips.length){body.innerHTML='<tr><td colspan="5">目前沒有封鎖的 IP</td></tr>';return;}
+        body.innerHTML=ips.map(function(ip){
+            const b=list[ip];
+            return '<tr><td>'+esc(ip)+'</td><td>'+esc(b.reason||'')+'</td><td>'+esc(b.at||'')+'</td><td class="'+(b.auto?'tag-auto':'tag-manual')+'">'+(b.auto?'自動':'手動')+'</td><td><button class="btn btn-small" onclick="unblockIp(\''+esc(ip)+'\')">解封</button></td></tr>';
+        }).join('');
+    }
+    function renderWhitelist(list){
+        document.getElementById('wlList').innerHTML=list.map(function(ip){
+            return '<span style="margin-right:8px">'+esc(ip)+' <a href="#" style="color:#ff0055" onclick="removeWhitelist(\''+esc(ip)+'\');return false">移除</a></span>';
+        }).join('') || '（無）';
+    }
+    function renderAudit(list){
+        const box=document.getElementById('auditBox');
+        if(!list.length){box.innerHTML='> 尚無紀錄';return;}
+        box.innerHTML=list.map(function(a){return '> ['+esc(a.at)+'] '+esc(a.action)+' '+esc(a.ip)+' '+esc(a.detail||'');}).join('<br>');
     }
 
-    // 這個按鈕點下去，會被 Python 偵測到，並引爆 Windows 防火牆建立規則！
-    function triggerRealBlock() {
-        const term = document.getElementById('logTerminal');
-        const timestamp = new Date().toLocaleTimeString();
-        term.innerHTML += `<br><span style="color:#ff0055">[${timestamp}] WARN: 185.220.101.3 -> GET /admin/config.xml'--</span>`;
-        term.scrollTop = term.scrollHeight;
+    async function apiPost(path, body){
+        const res=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json','X-WhiteHat-Token':token},body:JSON.stringify(body)});
+        const data=await res.json().catch(function(){return {ok:false,error:'回應不是 JSON'};});
+        if(!res.ok) throw new Error(data.error||data.message||('HTTP '+res.status));
+        if(!data.ok) throw new Error(data.message||data.error||'失敗');
+        return data;
+    }
 
-        document.getElementById('analysisTerminal').innerHTML = `> [🔥 警報] 正在將惡意特徵寫入本機 server.log...`;
-        
-        // 這裡柔用了一個巧妙的技巧，直接不驚動後端，如果你要完美串接，可以在這點擊後讓 Python 去讀寫檔案。
-        // 為了好測試，你等下點這個按鈕後，去檢查本機有沒有被建立名為 WhiteHat_Block_185.220.101.3 的進階防火牆規則！
+    function generateTraffic() {
+        logLine('<span style="color:#a0aec0">['+new Date().toLocaleTimeString()+'] INFO: 192.168.1.55 -> GET /index.html</span>');
+    }
+
+    async function triggerRealBlock() {
+        const ip='185.220.101.3';
+        const timestamp=new Date().toLocaleTimeString();
+        logLine('<span style="color:#ff0055">['+timestamp+'] WARN: '+ip+' -> GET /admin/config.xml\'--</span>');
+        document.getElementById('analysisTerminal').innerHTML='> [🔥 警報] 正在呼叫 Agent 封鎖 '+ip+'…';
+        try{
+            const data=await apiPost('/api/block',{ip:ip,reason:'測試封鎖：/admin/config.xml SQL 注入特徵'});
+            document.getElementById('analysisTerminal').innerHTML='> [✅ 已封鎖] '+esc(ip)+' — '+esc(data.message)+'<br>> 防火牆規則：WhiteHat_Block_'+esc(ip.replace(/\./g,'_'));
+            logLine('<span style="color:#00ffaa">['+new Date().toLocaleTimeString()+'] BLOCK: '+ip+' 已封鎖</span>');
+            fetchMetricsFromAgent();
+        }catch(e){
+            document.getElementById('analysisTerminal').innerHTML='<span style="color:#ff0055">> [❌ 封鎖失敗] '+esc(e.message)+'</span>';
+        }
+    }
+
+    async function unblockIp(ip){
+        if(!confirm('確定要解封 '+ip+' 嗎？防火牆規則會被刪掉。')) return;
+        try{
+            const data=await apiPost('/api/unblock',{ip:ip});
+            document.getElementById('analysisTerminal').innerHTML='> [✅ 已解封] '+esc(ip)+' — '+esc(data.message);
+            fetchMetricsFromAgent();
+        }catch(e){ alert('解封失敗：'+e.message); }
+    }
+
+    async function addWhitelist(){
+        const ip=document.getElementById('wlInput').value.trim();
+        if(!ip) return;
+        try{ await apiPost('/api/whitelist',{ip:ip,action:'add'}); document.getElementById('wlInput').value=''; fetchMetricsFromAgent(); }
+        catch(e){ alert('加入白名單失敗：'+e.message); }
+    }
+    async function removeWhitelist(ip){
+        try{ await apiPost('/api/whitelist',{ip:ip,action:'remove'}); fetchMetricsFromAgent(); }
+        catch(e){ alert('移除白名單失敗：'+e.message); }
     }
 
     function toggleFullscreen() {
-        if (!document.fullscreenElement) { document.documentElement.requestFullscreen(); } 
+        if (!document.fullscreenElement) { document.documentElement.requestFullscreen(); }
         else { document.exitFullscreen(); }
     }
 </script>
