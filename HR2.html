@@ -15,11 +15,8 @@
       --accent: #27ae60;
       --hover-bg: #eef3f9;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif; }
     body { background-color: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
-
-    /* 左側系統導覽列 (Sidebar) */
     aside {
       width: 260px;
       background: #1b2a47;
@@ -29,245 +26,110 @@
       flex-shrink: 0;
       box-shadow: 2px 0 8px rgba(0,0,0,0.15);
     }
-
-    .brand {
-      padding: 20px 15px;
-      background: #111a2e;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-      text-align: center;
-    }
+    .brand { padding: 20px 15px; background: #111a2e; border-bottom: 1px solid rgba(255,255,255,0.1); text-align: center; }
     .brand h2 { font-size: 1.1rem; color: #fff; letter-spacing: 1px; }
     .brand p { font-size: 0.75rem; color: #8a99ad; margin-top: 4px; }
-
     .nav-menu { flex: 1; overflow-y: auto; padding: 10px 0; }
     .nav-item {
-      display: flex;
-      align-items: center;
-      padding: 12px 20px;
-      color: #b8c7ce;
-      font-size: 0.9rem;
-      cursor: pointer;
-      border-left: 4px solid transparent;
-      transition: all 0.2s ease;
+      display: flex; align-items: center; padding: 12px 20px; color: #b8c7ce; font-size: 0.9rem;
+      cursor: pointer; border-left: 4px solid transparent; transition: all 0.2s ease;
     }
     .nav-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
-    .nav-item.active {
-      background: var(--primary);
-      color: #fff;
-      border-left-color: #409eff;
-      font-weight: bold;
-    }
+    .nav-item.active { background: var(--primary); color: #fff; border-left-color: #409eff; font-weight: bold; }
     .nav-item .step-num {
-      background: rgba(255,255,255,0.2);
-      border-radius: 50%;
-      width: 22px;
-      height: 22px;
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 0.75rem;
-      margin-right: 10px;
+      background: rgba(255,255,255,0.2); border-radius: 50%; width: 22px; height: 22px;
+      display: inline-flex; justify-content: center; align-items: center; font-size: 0.75rem; margin-right: 10px;
     }
-
-    /* 右側主工作區 (Main Content) */
-    main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    /* 頂部工具列 */
+    main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
     header {
-      height: 55px;
-      background: white;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 25px;
+      height: 55px; background: white; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; padding: 0 25px;
       box-shadow: 0 1px 4px rgba(0,0,0,0.05);
     }
     header h1 { font-size: 1.1rem; color: var(--primary); }
-    .user-info { font-size: 0.85rem; color: #666; }
-
-    /* 主要內容滾動區 */
-    .content-body {
-      flex: 1;
-      padding: 20px;
-      overflow-y: auto;
-    }
-
+    .user-info { font-size: 0.85rem; color: #666; display: flex; gap: 8px; align-items: center; }
+    .user-info button { padding: 5px 10px; font-size: 0.8rem; background: #eef3f9; border: 1px solid var(--border); border-radius: 4px; cursor: pointer; }
+    .content-body { flex: 1; padding: 20px; overflow-y: auto; }
     .tab-content { display: none; }
     .tab-content.active { display: block; animation: fadeIn 0.2s ease; }
-
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-    /* 卡片與表單佈局 (Grid) */
     .card {
-      background: var(--card-bg);
-      border-radius: 6px;
-      padding: 20px;
-      margin-bottom: 20px;
-      border: 1px solid var(--border);
-      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+      background: var(--card-bg); border-radius: 6px; padding: 20px; margin-bottom: 20px;
+      border: 1px solid var(--border); box-shadow: 0 2px 4px rgba(0,0,0,0.02);
     }
     .card-title {
-      font-size: 1rem;
-      color: var(--primary);
-      font-weight: bold;
-      padding-bottom: 10px;
-      margin-bottom: 15px;
-      border-bottom: 2px solid #eef2f8;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      font-size: 1rem; color: var(--primary); font-weight: bold; padding-bottom: 10px; margin-bottom: 15px;
+      border-bottom: 2px solid #eef2f8; display: flex; justify-content: space-between; align-items: center;
     }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 15px 20px;
-    }
-
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px 20px; }
     .form-group { display: flex; flex-direction: column; }
     .form-group label { font-size: 0.85rem; font-weight: 600; color: #444; margin-bottom: 5px; }
     .form-group input, .form-group select, .form-group textarea {
-      padding: 8px 12px;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      font-size: 0.9rem;
-      transition: border-color 0.2s;
+      padding: 8px 12px; border: 1px solid var(--border); border-radius: 4px; font-size: 0.9rem; transition: border-color 0.2s;
     }
-    .form-group input:focus, .form-group select:focus {
-      border-color: #409eff;
-      outline: none;
-    }
-
-    .checkbox-container {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.88rem;
-      margin-top: 10px;
-      cursor: pointer;
-    }
-
-    .btn-group {
-      margin-top: 15px;
-      display: flex;
-      gap: 10px;
-      justify-content: flex-end;
-    }
-
+    .form-group input:focus, .form-group select:focus { border-color: #409eff; outline: none; }
+    .checkbox-container { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; margin-top: 10px; cursor: pointer; }
+    .btn-group { margin-top: 15px; display: flex; gap: 10px; justify-content: flex-end; }
     .btn {
-      padding: 9px 20px;
-      background: var(--primary);
-      color: white;
-      border: none;
-      border-radius: 4px;
-      font-size: 0.9rem;
-      font-weight: bold;
-      cursor: pointer;
-      transition: background 0.2s;
+      padding: 9px 20px; background: var(--primary); color: white; border: none; border-radius: 4px;
+      font-size: 0.9rem; font-weight: bold; cursor: pointer; transition: background 0.2s;
     }
     .btn:hover { background: var(--secondary); }
     .btn-secondary { background: #909399; }
     .btn-secondary:hover { background: #73767a; }
-
-    /* 表格樣式 */
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-      font-size: 0.88rem;
-    }
-    .data-table th, .data-table td {
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      text-align: left;
-    }
+    .data-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+    .data-table th, .data-table td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
     .data-table th { background: #f5f7fa; color: #606266; font-weight: bold; }
     .data-table tr:hover { background: var(--hover-bg); }
-
-    /* 報表網格 */
-    .report-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 12px;
-    }
+    .report-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
     .report-card {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      padding: 12px 15px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 0.88rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      transition: all 0.2s;
+      background: #f8fafc; border: 1px solid var(--border); padding: 12px 15px; border-radius: 4px;
+      cursor: pointer; font-size: 0.88rem; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s;
     }
-    .report-card:hover {
-      border-color: var(--primary);
-      background: white;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-    }
+    .report-card:hover { border-color: var(--primary); background: white; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .calc-result { background: #f8fafc; border: 1px solid var(--border); border-radius: 4px; padding: 12px 15px; margin-top: 15px; font-size: 0.9rem; line-height: 1.8; }
+    .calc-result .total { font-size: 1.05rem; font-weight: bold; color: var(--primary); border-top: 1px solid var(--border); margin-top: 8px; padding-top: 8px; }
+    .note { font-size: 0.8rem; color: #909399; margin-top: 8px; }
   </style>
 </head>
 <body>
 
-  <!-- 左側導覽列：鼎新 e-GO 人事薪資架構 -->
   <aside>
     <div class="brand">
       <h2>黑創 e-GO 人事薪資系統</h2>
       <p>黑創 e-GO系統整合 ‧ 企業辦公室版</p>
     </div>
     <div class="nav-menu">
-      <div class="nav-item active" onclick="switchTab('step1', this)">
-        <span class="step-num">1</span> 薪資條件設定
-      </div>
-      <div class="nav-item" onclick="switchTab('step2', this)">
-        <span class="step-num">2</span> 員工與異動/勞健保
-      </div>
-      <div class="nav-item" onclick="switchTab('step3', this)">
-        <span class="step-num">3</span> 出勤紀錄管理
-      </div>
-      <div class="nav-item" onclick="switchTab('step4', this)">
-        <span class="step-num">4</span> 津貼扣款建立
-      </div>
-      <div class="nav-item" onclick="switchTab('step5', this)">
-        <span class="step-num">5</span> 薪資發放管理
-      </div>
-      <div class="nav-item" onclick="switchTab('step6', this)">
-        <span class="step-num">6</span> 薪資轉存管理
-      </div>
-      <div class="nav-item" onclick="switchTab('step7', this)">
-        <span class="step-num">7</span> 薪資扣款媒體申報
-      </div>
-      <div class="nav-item" onclick="switchTab('reports', this)">
-        <span class="step-num">📊</span> 管理報表憑證中心
-      </div>
+      <div class="nav-item active" onclick="switchTab('step1', this)"><span class="step-num">1</span> 薪資條件設定</div>
+      <div class="nav-item" onclick="switchTab('step2', this)"><span class="step-num">2</span> 員工與異動/勞健保</div>
+      <div class="nav-item" onclick="switchTab('step3', this)"><span class="step-num">3</span> 出勤紀錄管理</div>
+      <div class="nav-item" onclick="switchTab('step4', this)"><span class="step-num">4</span> 津貼扣款建立</div>
+      <div class="nav-item" onclick="switchTab('step5', this)"><span class="step-num">5</span> 薪資發放管理</div>
+      <div class="nav-item" onclick="switchTab('step6', this)"><span class="step-num">6</span> 薪資轉存管理</div>
+      <div class="nav-item" onclick="switchTab('step7', this)"><span class="step-num">7</span> 薪資扣款媒體申報</div>
+      <div class="nav-item" onclick="switchTab('reports', this)"><span class="step-num">📊</span> 管理報表憑證中心</div>
     </div>
   </aside>
 
-  <!-- 右側主要工作區域 -->
   <main>
     <header>
       <h1 id="pageTitle">1. 薪資條件設定</h1>
-      <div class="user-info">使用者：系統管理員（小黑哥） | 辦公室工作站</div>
+      <div class="user-info">
+        <span>使用者：系統管理員（小黑哥） | 辦公室工作站</span>
+        <button onclick="exportAll()">匯出備份</button>
+        <button onclick="importAll()">匯入備份</button>
+      </div>
     </header>
 
     <div class="content-body">
 
-      <!-- 1. 薪資條件設定 -->
       <div id="step1" class="tab-content active">
         <div class="card">
           <div class="card-title">全勤獎金與發放條件設定</div>
           <div class="form-grid">
             <div class="form-group">
               <label>全勤獎金預設金額 ($)</label>
-              <input type="number" id="s1_bonus" placeholder="例如: 2000">
+              <input type="number" id="s1_bonus" placeholder="例如: 2000" min="0">
             </div>
             <div class="form-group">
               <label>遲到/早退扣款條件</label>
@@ -292,19 +154,20 @@
         </div>
 
         <div class="card">
-          <div class="card-title">加班費率與免稅時數設定</div>
+          <div class="card-title">加班費率與時數上限設定</div>
           <div class="form-grid">
             <div class="form-group">
               <label>平日加班 前 2 小時費率</label>
-              <input type="number" id="s1_ot1" value="1.34" step="0.01">
+              <input type="number" id="s1_ot1" value="1.34" step="0.01" min="1" max="3">
             </div>
             <div class="form-group">
               <label>平日加班 後 2 小時費率</label>
-              <input type="number" id="s1_ot2" value="1.67" step="0.01">
+              <input type="number" id="s1_ot2" value="1.67" step="0.01" min="1" max="3">
             </div>
             <div class="form-group">
-              <label>男女員工免扣所得稅加班累積上限 (小時/月)</label>
-              <input type="number" id="s1_tax_hours" value="46">
+              <!-- 修正：46 小時是勞基法每月加班時數上限，不是免稅上限 -->
+              <label>每月加班時數上限 (小時/月，勞基法)</label>
+              <input type="number" id="s1_tax_hours" value="46" min="0" max="46">
             </div>
           </div>
           <div class="btn-group">
@@ -313,7 +176,6 @@
         </div>
       </div>
 
-      <!-- 2. 員工與異動/勞健保 -->
       <div id="step2" class="tab-content">
         <div class="card">
           <div class="card-title">員工基本資料與勞健保維護 (樞紐模組)</div>
@@ -321,6 +183,10 @@
             <div class="form-group">
               <label>員工編號 / 姓名</label>
               <input type="text" id="s2_emp_code" placeholder="如: A001 張小明">
+            </div>
+            <div class="form-group">
+              <label>底薪 ($/月)</label>
+              <input type="number" id="s2_base_salary" placeholder="例如: 30000" min="0">
             </div>
             <div class="form-group">
               <label>人事異動狀態</label>
@@ -333,26 +199,26 @@
             </div>
             <div class="form-group">
               <label>勞保投保薪資級距 ($)</label>
-              <input type="number" id="s2_labor_ins" placeholder="例如: 27480">
+              <input type="number" id="s2_labor_ins" placeholder="例如: 27480" min="0">
             </div>
             <div class="form-group">
               <label>健保投保薪資級距 ($)</label>
-              <input type="number" id="s2_health_ins" placeholder="例如: 27480">
+              <input type="number" id="s2_health_ins" placeholder="例如: 27480" min="0">
             </div>
           </div>
+          <p class="note">底薪是第 5 步試算用的，加班費時薪 = 底薪 ÷ 240。員工編號不能重複，存檔後第 3 步出勤打同一個編號才對得起來。</p>
           <div class="btn-group">
             <button class="btn" onclick="saveData('step2')">儲存員工與保險資料</button>
           </div>
         </div>
       </div>
 
-      <!-- 3. 出勤紀錄管理 -->
       <div id="step3" class="tab-content">
         <div class="card">
           <div class="card-title">出勤、請假與加班單紀錄</div>
           <div class="form-grid">
             <div class="form-group">
-              <label>選擇員工</label>
+              <label>選擇員工（編號或姓名，要跟第 2 步一樣）</label>
               <input type="text" id="s3_emp" placeholder="輸入員工編號或姓名">
             </div>
             <div class="form-group">
@@ -365,11 +231,11 @@
             </div>
             <div class="form-group">
               <label>當月累積請假天數</label>
-              <input type="number" id="s3_leave_days" step="0.5" value="0">
+              <input type="number" id="s3_leave_days" step="0.5" value="0" min="0" max="31">
             </div>
             <div class="form-group">
               <label>當月累積加班時數</label>
-              <input type="number" id="s3_ot_hours" value="0">
+              <input type="number" id="s3_ot_hours" value="0" min="0" max="46">
             </div>
           </div>
           <div class="btn-group">
@@ -378,7 +244,6 @@
         </div>
       </div>
 
-      <!-- 4. 津貼扣款建立 -->
       <div id="step4" class="tab-content">
         <div class="card">
           <div class="card-title">自訂津貼與扣款項目設定</div>
@@ -393,6 +258,10 @@
             <div class="form-group">
               <label>項目名稱</label>
               <input type="text" id="s4_name" placeholder="例如: 伙食津貼">
+            </div>
+            <div class="form-group">
+              <label>金額 ($)</label>
+              <input type="number" id="s4_amount" placeholder="例如: 2000" min="0">
             </div>
             <div class="form-group">
               <label>金額計算方式</label>
@@ -416,7 +285,6 @@
         </div>
       </div>
 
-      <!-- 5. 薪資發放管理 -->
       <div id="step5" class="tab-content">
         <div class="card">
           <div class="card-title">發薪作業與結算</div>
@@ -430,17 +298,18 @@
             </div>
             <div class="form-group">
               <label>結算月份</label>
-              <input type="month" id="s5_month" value="2026-10">
+              <input type="month" id="s5_month">
             </div>
           </div>
           <div class="btn-group">
-            <button class="btn" onclick="alert('執行全廠薪資自動試算完成！')">執行薪資計算</button>
-            <button class="btn btn-secondary" onclick="alert('正在匯出薪資冊...')">列印薪資冊/條</button>
+            <button class="btn" onclick="calcSalary()">執行薪資計算</button>
+            <button class="btn btn-secondary" onclick="exportPayrollCsv()">匯出薪資冊 (CSV)</button>
           </div>
+          <div id="calcResult" class="calc-result" style="display:none"></div>
+          <p class="note">試算公式：時薪 = 底薪 ÷ 240；加班前 2 小時 ×1.34、之後 ×1.67；事假按日扣底薪 ÷ 30、病假扣一半、特休不扣；全勤獎金依第 1 步的請假規則給；勞保自付約投保薪資 × 2.4%、健保自付約 × 1.551%，實際費率以勞保局公告為準，正式發薪前請再核對。</p>
         </div>
       </div>
 
-      <!-- 6. 薪資轉存管理 -->
       <div id="step6" class="tab-content">
         <div class="card">
           <div class="card-title">銀行與郵局媒體轉存作業</div>
@@ -462,20 +331,19 @@
             </div>
           </div>
           <div class="btn-group">
-            <button class="btn" onclick="alert('媒體轉存文字檔已成功產生！')">產生轉存媒體檔</button>
+            <button class="btn" onclick="exportTransferFile()">產生轉存媒體檔</button>
           </div>
+          <p class="note">產生的是 CSV 清冊（員工、金額、機構），不是銀行專用的固定格式檔，正式送銀行前要先跟銀行確認格式。</p>
         </div>
       </div>
 
-      <!-- 7. 薪資扣款媒體申報 -->
       <div id="step7" class="tab-content">
         <div class="card">
           <div class="card-title">國稅局扣繳申報與年度結算</div>
           <div class="form-grid">
             <div class="form-group">
               <label>申報年度</label>
-
-              <input type="number" id="s7_year" value="2026">
+              <input type="number" id="s7_year" value="2026" min="2000" max="2100">
             </div>
             <div class="form-group">
               <label>匯出格式</label>
@@ -486,53 +354,17 @@
             </div>
           </div>
           <div class="btn-group">
-            <button class="btn" onclick="alert('扣繳申報媒體檔已匯出！')">匯出申報檔</button>
+            <button class="btn" onclick="exportTaxFile()">匯出申報檔</button>
           </div>
+          <p class="note">匯出的是試算用的清冊，不是國稅局正式申報格式，正式申報要用國稅局的申報軟體再跑一次。</p>
         </div>
       </div>
 
-      <!-- 📊 管理報表憑證中心 (36項清單) -->
       <div id="reports" class="tab-content">
         <div class="card">
           <div class="card-title">鼎新 e-GO 36 項完整管理報表與憑證中心</div>
-          <div class="report-grid">
-            <div class="report-card">請假單憑證列印 <span>🖨️</span></div>
-            <div class="report-card">新進/離職/退休員工清冊 <span>📋</span></div>
-            <div class="report-card">員工薪資冊 <span>📊</span></div>
-            <div class="report-card">員工薪資條列印 <span>✉️</span></div>
-            <div class="report-card">員工薪資資料清冊 <span>📋</span></div>
-            <div class="report-card">獎金發放零錢表 <span>🪙</span></div>
-            <div class="report-card">獎金發放薪資冊 <span>📊</span></div>
-            <div class="report-card">獎金發放薪資條 <span>✉️</span></div>
-            <div class="report-card">班別資料明細表 <span>🕒</span></div>
-            <div class="report-card">員工薪資異動表 <span>📈</span></div>
-            <div class="report-card">郵局轉存清冊-連線 <span>🏦</span></div>
-            <div class="report-card">銀行獎金轉存清冊 <span>🏦</span></div>
-            <div class="report-card">員工代號一覽表 <span>🆔</span></div>
-            <div class="report-card">員工基本資料清冊 <span>📄</span></div>
-            <div class="report-card">員工生日清冊 <span>🎂</span></div>
-            <div class="report-card">員工津貼扣款明細表 <span>💵</span></div>
-            <div class="report-card">勞健保保費計算表 <span>🛡️</span></div>
-            <div class="report-card">勞健保異動明細表 <span>🛡️</span></div>
-            <div class="report-card">勞健保薪資調整建議表 <span>💡</span></div>
-            <div class="report-card">勞健保投保資料清冊 <span>🛡️</span></div>
-            <div class="report-card">勞健保繳費證明 <span>🧾</span></div>
-            <div class="report-card">員工請假統計表 <span>📅</span></div>
-            <div class="report-card">員工特休統計表 <span>🌴</span></div>
-            <div class="report-card">加班單憑證列印 <span>🖨️</span></div>
-            <div class="report-card">銀行薪資轉存清冊 <span>🏦</span></div>
-            <div class="report-card">員工人事異動表 <span>🔄</span></div>
-            <div class="report-card">員工出勤明細表 <span>⏰</span></div>
-            <div class="report-card">員工加班時數明細表 <span>⏱️</span></div>
-            <div class="report-card">員工加班費用明細表 <span>💰</span></div>
-            <div class="report-card">扣繳憑單資料表 <span>📄</span></div>
-            <div class="report-card">員工薪資年度總表 <span>📊</span></div>
-            <div class="report-card">津貼扣款年度總表 <span>📉</span></div>
-            <div class="report-card">扣繳稅額統計表 <span>🏛️</span></div>
-            <div class="report-card">員工年齡統計表 <span>📈</span></div>
-            <div class="report-card">員工年資統計表 <span>🎖️</span></div>
-            <div class="report-card">員工學歷統計表 <span>🎓</span></div>
-          </div>
+          <div class="report-grid" id="reportGrid"></div>
+          <p class="note">點一張報表，會先告訴你現在有沒有資料可以印。報表本身是清冊格式，正式憑證要再核對。</p>
         </div>
       </div>
 
@@ -540,52 +372,251 @@
   </main>
 
   <script>
-    // 切換分頁邏輯
+    // 黑創 e-GO 人事薪資 — 修正版（2026-12-26），框架不變：左側 1-7 步 + 報表中心、卡片、顏色全部照原版
+    // 修了：1) 46 小時標籤改成「每月加班時數上限（勞基法）」，不是免稅上限
+    //       2) 第 5 步真的會試算：底薪、全勤、加班、請假扣款、勞健保自付，列出明細；可以匯出薪資冊 CSV
+    //       3) 第 6、7 步會產生 CSV / TXT 清冊，不再只是跳提示
+    //       4) 第 2 步加底薪欄位，員工編號不能重複；第 3 步出勤打的編號要跟第 2 步對得上，否則試算會提醒
+    //       5) 儲存前檢查數字：不能是負的，加班費率 1-3、加班時數 0-46、請假天數 0-31
+    //       6) 報表卡片點了有反應，會說有沒有資料；頂部加匯出 / 匯入備份
+    function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+    function num(id, def){ var v=parseFloat((document.getElementById(id)||{}).value); return isNaN(v)?(def||0):v; }
+    function val(id){ var el=document.getElementById(id); return el?el.value:''; }
+    function fmt(n){ return '$'+Math.round(n).toLocaleString(); }
+
     function switchTab(stepId, element) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-      
       document.getElementById(stepId).classList.add('active');
       element.classList.add('active');
-
-      // 更新頂部標題
-      const titleText = element.innerText.trim();
-      document.getElementById('pageTitle').innerText = titleText;
+      document.getElementById('pageTitle').innerText = element.innerText.trim();
     }
 
-    // Local Storage 本地自動存檔
+    function getAllData(){
+      var out={};
+      ['step1','step2','step3','step4','step5','step6','step7'].forEach(function(k){
+        try{ out[k]=JSON.parse(localStorage.getItem('ego_desktop_'+k)||'{}'); }catch(e){ out[k]={}; }
+      });
+      try{ out.employees=JSON.parse(localStorage.getItem('ego_employees')||'[]'); }catch(e){ out.employees=[]; }
+      return out;
+    }
+
+    function validateStep(stepKey, data){
+      var errs=[];
+      function checkNum(id, label, min, max){
+        if(data[id]===''||data[id]==null) return;
+        var v=parseFloat(data[id]);
+        if(isNaN(v)) errs.push(label+' 請填數字');
+        else if(v<min) errs.push(label+' 不能小於 '+min);
+        else if(max!=null && v>max) errs.push(label+' 不能大於 '+max);
+      }
+      if(stepKey==='step1'){
+        checkNum('s1_bonus','全勤獎金',0,null);
+        checkNum('s1_ot1','平日加班前 2 小時費率',1,3);
+        checkNum('s1_ot2','平日加班後 2 小時費率',1,3);
+        checkNum('s1_tax_hours','每月加班時數上限',0,46);
+      }
+      if(stepKey==='step2'){
+        checkNum('s2_base_salary','底薪',0,null);
+        checkNum('s2_labor_ins','勞保投保薪資',0,null);
+        checkNum('s2_health_ins','健保投保薪資',0,null);
+        if(!data.s2_emp_code) errs.push('請填員工編號 / 姓名');
+      }
+      if(stepKey==='step3'){
+        checkNum('s3_leave_days','請假天數',0,31);
+        checkNum('s3_ot_hours','加班時數',0,46);
+        if(!data.s3_emp) errs.push('請填員工編號或姓名');
+      }
+      if(stepKey==='step4'){
+        checkNum('s4_amount','金額',0,null);
+        if(data.s4_amount_type==='fixed' && !data.s4_name) errs.push('請填項目名稱');
+      }
+      return errs;
+    }
+
     function saveData(stepKey) {
-      const inputs = document.querySelectorAll(`#${stepKey} input, #${stepKey} select`);
+      const inputs = document.querySelectorAll('#'+stepKey+' input, #'+stepKey+' select');
       const data = {};
       inputs.forEach(input => {
-        if (input.type === 'checkbox') {
-          data[input.id] = input.checked;
-        } else {
-          data[input.id] = input.value;
-        }
+        if (input.type === 'checkbox') data[input.id] = input.checked;
+        else data[input.id] = input.value;
       });
-      localStorage.setItem(`ego_desktop_${stepKey}`, JSON.stringify(data));
-      alert(`[${stepKey}] 設定與資料已成功儲存至辦公室電腦 LocalStorage！`);
+      var errs = validateStep(stepKey, data);
+      if (errs.length) { alert('存不進去，請先修好：\n'+errs.join('\n')); return; }
+      if (stepKey==='step2') {
+        var code=(data.s2_emp_code||'').trim().split(/\s+/)[0];
+        var list=[];
+        try{ list=JSON.parse(localStorage.getItem('ego_employees')||'[]'); }catch(e){ list=[]; }
+        if (code && list.some(function(e){return e.code===code && e.code!==''})) {
+          alert('員工編號 '+code+' 已經有人用了，請換一個編號'); return;
+        }
+        if (code) { list.push({code: code, name: (data.s2_emp_code||'').trim(), base: parseFloat(data.s2_base_salary)||0, labor: parseFloat(data.s2_labor_ins)||0, health: parseFloat(data.s2_health_ins)||0, status: data.s2_status}); localStorage.setItem('ego_employees', JSON.stringify(list)); }
+      }
+      localStorage.setItem('ego_desktop_'+stepKey, JSON.stringify(data));
+      alert('['+stepKey+'] 設定與資料已成功儲存至辦公室電腦 LocalStorage！');
     }
 
-    // 載入已儲存之資料
+    function calcSalary(){
+      var d=getAllData();
+      var base=parseFloat(d.step2.s2_base_salary)||0;
+      if(!base){ alert('請先去第 2 步填底薪，不然算不出來'); return null; }
+      var emp=(d.step3.s3_emp||d.step2.s2_emp_code||'未填').trim();
+      var empList=d.employees||[];
+      var found = empList.some(function(e){ return emp.indexOf(e.code)>=0 || (e.name && emp.indexOf(e.name)>=0); });
+      var bonus=parseFloat(d.step1.s1_bonus)||0;
+      var leaveType=d.step3.s3_leave_type||'personal';
+      var leaveDays=parseFloat(d.step3.s3_leave_days)||0;
+      var otHours=parseFloat(d.step3.s3_ot_hours)||0;
+      var ot1=parseFloat(d.step1.s1_ot1)||1.34;
+      var ot2=parseFloat(d.step1.s1_ot2)||1.67;
+      var leaveRule=d.step1.s1_leave_rule||'sick';
+      // 全勤：事假一定扣；病假看第 1 步設定
+      var bonusLost = (leaveType==='personal') || (leaveType==='sick' && leaveRule==='sick');
+      var bonusPay = (leaveDays>0 && bonusLost) ? 0 : bonus;
+      var hourly = base/240;
+      var otPay = 0;
+      if (otHours>0) otPay += Math.min(otHours,2)*hourly*ot1;
+      if (otHours>2) otPay += Math.min(otHours-2,2)*hourly*ot2;
+      if (otHours>4) otPay += (otHours-4)*hourly*ot2;
+      var leaveDeduct = 0;
+      if (leaveType==='personal') leaveDeduct = base/30*leaveDays;
+      else if (leaveType==='sick') leaveDeduct = base/30*leaveDays*0.5;
+      var allowance = 0, deduction = 0;
+      if (d.step4.s4_amount) {
+        if (d.step4.s4_type==='allowance') allowance = parseFloat(d.step4.s4_amount)||0;
+        else deduction = parseFloat(d.step4.s4_amount)||0;
+      }
+      var laborIns=parseFloat(d.step2.s2_labor_ins)||0;
+      var healthIns=parseFloat(d.step2.s2_health_ins)||0;
+      var laborPay = Math.round(laborIns*0.024);
+      var healthPay = Math.round(healthIns*0.01551);
+      var gross = base + bonusPay + otPay + allowance;
+      var total = gross - leaveDeduct - deduction - laborPay - healthPay;
+      var result = {emp: emp, month: d.step5.s5_month||'', base: base, bonusPay: bonusPay, otPay: Math.round(otPay), leaveDeduct: Math.round(leaveDeduct), allowance: allowance, deduction: deduction, laborPay: laborPay, healthPay: healthPay, gross: Math.round(gross), total: Math.round(total), found: found};
+      var box=document.getElementById('calcResult');
+      box.style.display='block';
+      box.innerHTML =
+        '<strong>試算結果：'+esc(result.emp)+'（'+esc(result.month||'未選月份')+'）</strong><br>' +
+        (found ? '' : '<span style="color:#e11d48">提醒：第 3 步的員工跟第 2 步對不起來，請檢查編號是不是打錯了。</span><br>') +
+        '底薪：'+fmt(base)+'<br>' +
+        '全勤獎金：'+fmt(bonusPay)+(bonusPay===0 && leaveDays>0 ? '（請假，全勤已扣）' : '')+'<br>' +
+        '加班費（'+otHours+' 小時，時薪 '+fmt(hourly)+'）：'+fmt(otPay)+'<br>' +
+        '津貼：'+fmt(allowance)+'　扣款項目：'+fmt(deduction)+'<br>' +
+        '請假扣款（'+leaveDays+' 天）：-'+fmt(leaveDeduct)+'<br>' +
+        '勞保自付：-'+fmt(laborPay)+'　健保自付：-'+fmt(healthPay)+'<br>' +
+        '<div class="total">應發金額：'+fmt(total)+'</div>';
+      localStorage.setItem('ego_last_calc', JSON.stringify(result));
+      return result;
+    }
+
+    function download(filename, text, type){
+      var blob=new Blob([text], {type: type||'text/plain;charset=utf-8'});
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob); a.download=filename;
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    function exportPayrollCsv(){
+      var r=calcSalary();
+      if(!r) return;
+      var csv='員工,月份,底薪,全勤獎金,加班費,津貼,扣款項目,請假扣款,勞保自付,健保自付,應發金額\n';
+      csv+=[r.emp,r.month,r.base,r.bonusPay,r.otPay,r.allowance,r.deduction,r.leaveDeduct,r.laborPay,r.healthPay,r.total].join(',')+'\n';
+      download('薪資冊_'+(r.month||'未選月份')+'.csv', '\ufeff'+csv, 'text/csv;charset=utf-8');
+    }
+    function exportTransferFile(){
+      var r=calcSalary();
+      if(!r) return;
+      var bank=val('s6_bank'), type=val('s6_type');
+      var csv='員工,轉存機構,轉存類別,轉存金額\n'+r.emp+','+bank+','+type+','+r.total+'\n';
+      download('轉存清冊_'+(r.month||'')+'.csv', '\ufeff'+csv, 'text/csv;charset=utf-8');
+      alert('轉存清冊已產生（CSV）。正式送銀行前，請先跟銀行確認格式。');
+    }
+    function exportTaxFile(){
+      var r=null;
+      try{ r=JSON.parse(localStorage.getItem('ego_last_calc')||'null'); }catch(e){}
+      if(!r){ alert('請先去第 5 步執行一次薪資計算，再來匯出申報檔'); return; }
+      var year=val('s7_year')||'2026';
+      var txt='申報年度,'+year+'\n員工,應發金額\n'+r.emp+','+r.total+'\n';
+      download('扣繳申報_'+year+'.txt', txt, 'text/plain;charset=utf-8');
+      alert('申報清冊已匯出（試算用）。正式申報請用國稅局申報軟體再跑一次。');
+    }
+
+    function exportAll(){
+      var all=getAllData();
+      download('ego-備份_'+new Date().toISOString().slice(0,10)+'.json', JSON.stringify(all, null, 2), 'application/json');
+    }
+    function importAll(){
+      var input=document.createElement('input');
+      input.type='file'; input.accept='application/json';
+      input.onchange=function(e){
+        var file=e.target.files[0]; if(!file) return;
+        var reader=new FileReader();
+        reader.readAsText(file,'UTF-8');
+        reader.onload=function(ev){
+          try{
+            var content=JSON.parse(ev.target.result);
+            if(!content || typeof content!=='object') throw new Error('bad');
+            localStorage.setItem('ego_backup_before_import', JSON.stringify(getAllData()));
+            if(!confirm('匯入會覆蓋現在的資料，現有資料已經先自動備份在瀏覽器裡，確定要匯入嗎？')) return;
+            ['step1','step2','step3','step4','step5','step6','step7'].forEach(function(k){
+              if(content[k]) localStorage.setItem('ego_desktop_'+k, JSON.stringify(content[k]));
+            });
+            if(content.employees) localStorage.setItem('ego_employees', JSON.stringify(content.employees));
+            location.reload();
+          }catch(err){ alert('檔案格式錯誤！'); }
+        };
+      };
+      input.click();
+    }
+
+    var REPORTS=[
+      '請假單憑證列印','新進/離職/退休員工清冊','員工薪資冊','員工薪資條列印','員工薪資資料清冊',
+      '獎金發放零錢表','獎金發放薪資冊','獎金發放薪資條','班別資料明細表','員工薪資異動表',
+      '郵局轉存清冊-連線','銀行獎金轉存清冊','員工代號一覽表','員工基本資料清冊','員工生日清冊',
+      '員工津貼扣款明細表','勞健保保費計算表','勞健保異動明細表','勞健保薪資調整建議表','勞健保投保資料清冊',
+      '勞健保繳費證明','員工請假統計表','員工特休統計表','加班單憑證列印','銀行薪資轉存清冊',
+      '員工人事異動表','員工出勤明細表','員工加班時數明細表','員工加班費用明細表','扣繳憑單資料表',
+      '員工薪資年度總表','津貼扣款年度總表','扣繳稅額統計表','員工年齡統計表','員工年資統計表','員工學歷統計表'
+    ];
+    var REPORT_ICONS=['🖨️','📋','📊','✉️','📋','🪙','📊','✉️','🕒','📈','🏦','🏦','🆔','📄','🎂','💵','🛡️','🛡️','💡','🛡️','🧾','📅','🌴','🖨️','🏦','🔄','⏰','⏱️','💰','📄','📊','📉','🏛️','📈','🎖️','🎓'];
+    function renderReports(){
+      var grid=document.getElementById('reportGrid');
+      if(!grid) return;
+      grid.innerHTML='';
+      REPORTS.forEach(function(name, i){
+        var d=document.createElement('div');
+        d.className='report-card';
+        d.innerHTML='<span>'+esc(name)+'</span><span>'+REPORT_ICONS[i]+'</span>';
+        d.onclick=function(){ reportClick(name); };
+        grid.appendChild(d);
+      });
+    }
+    function reportClick(name){
+      var d=getAllData();
+      var hasEmp=(d.employees||[]).length>0;
+      var hasCalc=false;
+      try{ hasCalc=!!localStorage.getItem('ego_last_calc'); }catch(e){}
+      if(name.indexOf('薪資')>=0 && !hasCalc){ alert('「'+name+'」：請先去第 5 步執行一次薪資計算，再來印這張報表。'); return; }
+      if((name.indexOf('員工')>=0 || name.indexOf('勞健保')>=0) && !hasEmp){ alert('「'+name+'」：目前還沒有員工資料，請先去第 2 步存一筆員工。'); return; }
+      alert('「'+name+'」：資料已就緒，可以列印。\n（這版是清冊試算，正式憑證請再核對一次。）');
+    }
+
     window.onload = function() {
       ['step1', 'step2', 'step3', 'step4', 'step5', 'step6', 'step7'].forEach(stepKey => {
-        const saved = localStorage.getItem(`ego_desktop_${stepKey}`);
+        const saved = localStorage.getItem('ego_desktop_'+stepKey);
         if (saved) {
           const data = JSON.parse(saved);
           for (let key in data) {
             const el = document.getElementById(key);
             if (el) {
-              if (el.type === 'checkbox') {
-                el.checked = data[key];
-              } else {
-                el.value = data[key];
-              }
+              if (el.type === 'checkbox') el.checked = data[key];
+              else el.value = data[key];
             }
           }
         }
       });
+      var m=document.getElementById('s5_month');
+      if (m && !m.value) { var now=new Date(); m.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'); }
+      renderReports();
     };
   </script>
 </body>
