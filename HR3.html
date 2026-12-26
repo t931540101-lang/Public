@@ -1,716 +1,432 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>黑創HR 智能排班特助 - 日排班維護</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- FontAwesome for ERP Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>
-    :root {
-      --digi-header-bg: #117882;
-      --digi-header-hover: #0e636b;
-      --digi-btn-query: #008080;
-      --digi-border: #d2d6de;
-      --shift-blue: #29b6f6;
-      --shift-blue-hover: #0288d1;
-      --break-green: #b2dfdb;
-    }
-
-    body {
-      font-family: "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #eef2f5;
-      color: #333;
-      user-select: none;
-    }
-
-    /* Custom Scrollbar for Grid Timeline */
-    .timeline-scroll::-webkit-scrollbar {
-      height: 8px;
-    }
-    .timeline-scroll::-webkit-scrollbar-track {
-      background: #f1f1f1;
-    }
-    .timeline-scroll::-webkit-scrollbar-thumb {
-      background: #bbb;
-      border-radius: 4px;
-    }
-    .timeline-scroll::-webkit-scrollbar-thumb:hover {
-      background: #888;
-    }
-
-    /* Cell styling */
-    .time-cell {
-      min-width: 50px;
-      width: 50px;
-      height: 48px;
-      border-right: 1px solid #e0e0e0;
-      border-bottom: 1px solid #e0e0e0;
-      position: relative;
-      cursor: pointer;
-    }
-    .time-cell:hover {
-      background-color: #f0f7ff;
-    }
-
-    /* Shift Bar Overlay */
-    .shift-bar {
-      position: absolute;
-      top: 10px;
-      bottom: 10px;
-      background-color: #29b6f6;
-      border-radius: 2px;
-      cursor: pointer;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-      transition: all 0.15s ease;
-      z-index: 5;
-    }
-    .shift-bar:hover {
-      background-color: #0288d1;
-      filter: brightness(0.95);
-    }
-    .shift-bar.selected {
-      outline: 2px solid #ff9800;
-      box-shadow: 0 0 8px rgba(255, 152, 0, 0.6);
-    }
-
-    .break-block {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      background-color: #b2dfdb;
-      border-left: 1px dashed #00796b;
-      border-right: 1px dashed #00796b;
-      z-index: 6;
-      cursor: pointer;
-    }
-    .break-block:hover {
-      background-color: #80cbc4;
-    }
-
-    /* Operational Tool Pills */
-    .tool-pill {
-      padding: 3px 12px;
-      border-radius: 4px;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: all 0.15s;
-      background-color: #fff;
-    }
-    .tool-pill.active {
-      box-shadow: inset 0 2px 4px rgba(0,0,0,0.15);
-      transform: translateY(1px);
-    }
-    .tool-pill-work { border-color: #29b6f6; color: #0288d1; }
-    .tool-pill-work.active, .tool-pill-work:hover { background-color: #e1f5fe; }
-
-    .tool-pill-rest { border-color: #9e9e9e; color: #616161; }
-    .tool-pill-rest.active, .tool-pill-rest:hover { background-color: #f5f5f5; }
-
-    .tool-pill-cont { border-color: #ff9800; color: #f57c00; }
-    .tool-pill-cont.active, .tool-pill-cont:hover { background-color: #fff3e0; }
-
-    .tool-pill-del-seg { border-color: #ab47bc; color: #7b1fa2; }
-    .tool-pill-del-seg.active, .tool-pill-del-seg:hover { background-color: #f3e5f5; }
-
-    .tool-pill-del-shift { border-color: #ef5350; color: #c62828; }
-    .tool-pill-del-shift.active, .tool-pill-del-shift:hover { background-color: #ffebee; }
-
-    .tool-pill-move { border-color: #26a69a; color: #00695c; }
-    .tool-pill-move.active, .tool-pill-move:hover { background-color: #e0f2f1; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>黑創HR 智能排班特助 - 日排班維護</title>
+<style>
+  /* 修正版 2026-12-26：框架不變（頂部、篩選列、工具列、時間軸、兩個彈窗、狀態列），離線版：不用 Tailwind / FontAwesome CDN，全部樣式寫在檔案裡 */
+  :root { --teal:#117882; --teal-d:#0e636b; --query:#008080; --border:#d2d6de; --blue:#29b6f6; --blue-d:#0288d1; --green:#b2dfdb; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Microsoft JhengHei",-apple-system,BlinkMacSystemFont,sans-serif; background:#eef2f5; color:#333; user-select:none; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+  button { cursor:pointer; font-family:inherit; }
+  input, select { font-family:inherit; }
+  /* 頂部 */
+  header { background:var(--teal); color:#fff; height:48px; display:flex; align-items:center; justify-content:space-between; padding:0 16px; box-shadow:0 2px 4px rgba(0,0,0,.2); flex-shrink:0; }
+  header .left { display:flex; align-items:center; gap:12px; }
+  header .logo { font-weight:bold; font-size:20px; letter-spacing:1px; font-style:italic; font-family:serif; }
+  header .sub { font-size:16px; margin-left:4px; font-style:normal; font-family:"Microsoft JhengHei",sans-serif; }
+  header .right { display:flex; align-items:center; gap:20px; font-size:12px; }
+  header a { color:#fff; text-decoration:none; }
+  /* 主區 */
+  .wrap { flex:1; display:flex; flex-direction:column; overflow:hidden; background:#fff; margin:8px; border-radius:4px; border:1px solid #d1d5db; box-shadow:0 1px 3px rgba(0,0,0,.1); }
+  .titlebar { padding:12px; border-bottom:1px solid #e5e7eb; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#f9fafb; flex-shrink:0; }
+  .titlebar .t { color:#374151; font-weight:bold; font-size:16px; }
+  .btn { padding:4px 10px; font-size:12px; background:#fff; border:1px solid #d1d5db; border-radius:4px; color:#374151; display:inline-flex; align-items:center; gap:4px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+  .btn:hover { background:#f3f4f6; }
+  .btn-teal { background:var(--query); color:#fff; border-color:var(--query); }
+  .btn-teal:hover { background:#006666; }
+  .btn-green { background:#009688; color:#fff; border-color:#009688; }
+  .btn-green:hover { background:#00796b; }
+  .btn-dark { background:#2e7d32; color:#fff; border-color:#2e7d32; }
+  .btn-dark:hover { background:#1b5e20; }
+  .btn-save { background:#00695c; color:#fff; border:1px solid #f59e0b; font-weight:bold; }
+  .btn-save:hover { background:#004d40; }
+  .filterbar { padding:10px 16px; border-bottom:1px solid #e5e7eb; background:#fff; display:flex; flex-wrap:wrap; align-items:center; gap:16px; font-size:12px; color:#374151; flex-shrink:0; }
+  .filterbar label { font-weight:500; color:#4b5563; margin-right:6px; }
+  .filterbar select, .filterbar input { border:1px solid #d1d5db; border-radius:4px; padding:4px 8px; background:#fff; }
+  .filterbar select:focus, .filterbar input:focus { outline:none; border-color:#0d9488; }
+  .toolbar { padding:8px 16px; background:#f9fafb; border-bottom:1px solid #e5e7eb; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; font-size:12px; flex-shrink:0; }
+  .datenav { display:flex; align-items:center; background:#fff; border:1px solid #d1d5db; border-radius:4px; padding:2px 4px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+  .datenav button { padding:2px 6px; border:none; background:none; color:#4b5563; }
+  .datenav button:hover { background:#f3f4f6; border-radius:4px; }
+  .datenav span { font-weight:bold; padding:0 8px; color:#1f2937; }
+  .tool-pill { padding:3px 12px; border-radius:4px; font-size:13px; font-weight:500; cursor:pointer; border:1px solid transparent; background:#fff; }
+  .tool-pill.active { box-shadow:inset 0 2px 4px rgba(0,0,0,.15); transform:translateY(1px); }
+  .tool-pill-work { border-color:#29b6f6; color:#0288d1; } .tool-pill-work.active, .tool-pill-work:hover { background:#e1f5fe; }
+  .tool-pill-rest { border-color:#9e9e9e; color:#616161; } .tool-pill-rest.active, .tool-pill-rest:hover { background:#f5f5f5; }
+  .tool-pill-cont { border-color:#ff9800; color:#f57c00; } .tool-pill-cont.active, .tool-pill-cont:hover { background:#fff3e0; }
+  .tool-pill-del-seg { border-color:#ab47bc; color:#7b1fa2; } .tool-pill-del-seg.active, .tool-pill-del-seg:hover { background:#f3e5f5; }
+  .tool-pill-del-shift { border-color:#ef5350; color:#c62828; } .tool-pill-del-shift.active, .tool-pill-del-shift:hover { background:#ffebee; }
+  .tool-pill-move { border-color:#26a69a; color:#00695c; } .tool-pill-move.active, .tool-pill-move:hover { background:#e0f2f1; }
+  /* 時間軸 */
+  .timeline { flex:1; overflow:auto; background:#fff; position:relative; }
+  .timeline::-webkit-scrollbar { height:8px; width:8px; } .timeline::-webkit-scrollbar-track { background:#f1f1f1; } .timeline::-webkit-scrollbar-thumb { background:#bbb; border-radius:4px; }
+  table.grid { width:100%; border-collapse:collapse; font-size:12px; min-width:1200px; }
+  table.grid th, table.grid td { border-right:1px solid #e0e0e0; border-bottom:1px solid #e0e0e0; }
+  table.grid thead tr { background:#f3f4f6; color:#374151; }
+  table.grid thead th { position:sticky; top:0; z-index:20; padding:10px 8px; font-weight:600; text-align:center; background:#f3f4f6; }
+  table.grid thead th.stick { position:sticky; z-index:30; background:#f3f4f6; box-shadow:2px 0 5px rgba(0,0,0,.05); }
+  .time-cell { min-width:50px; width:50px; height:48px; position:relative; cursor:pointer; }
+  .time-cell:hover { background:#f0f7ff; }
+  .shift-bar { position:absolute; top:10px; bottom:10px; background:var(--blue); border-radius:2px; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,.2); z-index:5; }
+  .shift-bar:hover { background:var(--blue-d); }
+  .shift-bar.selected { outline:2px solid #ff9800; box-shadow:0 0 8px rgba(255,152,0,.6); }
+  .row-op, .row-emp, .row-note { position:sticky; z-index:10; background:#fff; box-shadow:2px 0 5px rgba(0,0,0,.05); }
+  .row-op { left:0; width:96px; text-align:center; padding:12px 8px; }
+  .row-emp { left:96px; width:128px; padding:8px 12px; text-align:left; }
+  .row-note { left:224px; width:112px; padding:8px; }
+  .row-note input { width:100%; font-size:12px; border:none; border-bottom:1px solid transparent; background:transparent; }
+  .row-note input:hover, .row-note input:focus { border-color:#0d9488; outline:none; }
+  .tag { font-size:10px; padding:2px 6px; border-radius:4px; font-weight:bold; margin-left:4px; }
+  .tag-rest { background:#f3f4f6; color:#374151; } .tag-leave { background:#fef3c7; color:#92400e; }
+  .statusbar { padding:8px 16px; border-top:1px solid #e5e7eb; background:#f9fafb; font-size:12px; color:#6b7280; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; }
+  .statusbar strong { color:#1f2937; }
+  .dirty { color:#b45309; font-weight:bold; }
+  /* 彈窗 */
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.4); display:none; align-items:center; justify-content:center; z-index:50; }
+  .modal.open { display:flex; }
+  .modal-box { background:#fff; border-radius:8px; box-shadow:0 10px 25px rgba(0,0,0,.3); width:384px; max-width:92vw; overflow:hidden; border:1px solid #d1d5db; }
+  .modal-box.wide { width:500px; }
+  .modal-head { background:var(--teal); color:#fff; padding:10px 16px; font-weight:bold; display:flex; justify-content:space-between; align-items:center; font-size:14px; }
+  .modal-head button { background:none; border:none; color:#e5e7eb; font-size:18px; }
+  .modal-body { padding:16px; font-size:12px; }
+  .modal-body label { display:block; color:#4b5563; margin-bottom:4px; font-weight:500; }
+  .modal-body input { width:100%; border:1px solid #d1d5db; border-radius:4px; padding:6px 10px; margin-bottom:12px; }
+  .modal-foot { background:#f3f4f6; padding:10px 16px; display:flex; justify-content:flex-end; gap:8px; border-top:1px solid #e5e7eb; font-size:12px; }
+  table.mini { width:100%; text-align:center; border-collapse:collapse; border:1px solid #e5e7eb; }
+  table.mini th, table.mini td { padding:8px; border-bottom:1px solid #e5e7eb; border-right:1px solid #e5e7eb; }
+  table.mini thead { background:#f3f4f6; color:#374151; }
+  .ok { color:#15803d; font-weight:bold; } .bad { color:#dc2626; font-weight:bold; }
+  .note { font-size:11px; color:#9ca3af; margin-top:8px; }
+</style>
 </head>
-<body class="h-screen flex flex-col overflow-hidden">
+<body>
 
-  <!-- 鼎新HR 頂部 Header -->
-  <header class="bg-[#117882] text-white h-12 flex items-center justify-between px-4 shadow-md flex-shrink-0">
-    <div class="flex items-center space-x-3">
-      <button class="text-white hover:text-gray-200 text-lg"><i class="fa-solid fa-bars"></i></button>
-      <div class="flex items-baseline space-x-1">
-        <span class="font-bold text-xl tracking-wide italic font-serif">鼎新HR</span>
-        <span class="text-base font-normal tracking-tight ml-1">智能排班特助</span>
-      </div>
-    </div>
-    <div class="flex items-center space-x-5 text-xs">
-      <a href="#" class="hover:underline flex items-center gap-1"><i class="fa-regular fa-circle-question"></i> FAQ</a>
-      <div class="cursor-pointer hover:underline flex items-center gap-1">
-        <span>繁體中文</span>
-        <i class="fa-solid fa-caret-down"></i>
-      </div>
-    </div>
-  </header>
-
-  <!-- 主功能區 (可滾動內容) -->
-  <div class="flex-1 flex flex-col overflow-hidden bg-white m-2 rounded border border-gray-300 shadow-sm">
-    
-    <!-- Title & Top Action Bar -->
-    <div class="p-3 border-b border-gray-200 flex flex-wrap items-center justify-between gap-2 bg-gray-50 flex-shrink-0">
-      <div class="text-gray-700 font-bold text-base flex items-center gap-2">
-        <span>日排班維護</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <button onclick="alert('開啟排序設定彈窗')" class="px-2.5 py-1 text-xs bg-white border border-gray-300 rounded text-gray-700 hover:bg-gray-100 flex items-center gap-1 shadow-sm">
-          <i class="fa-solid fa-bars-staggered text-gray-500"></i> 排序設定
-        </button>
-        <button onclick="alert('排班小幫手：點擊時間格新增班段，使用上方工具切換「上班/休息」模式。')" class="px-2.5 py-1 text-xs bg-white border border-gray-300 rounded text-gray-700 hover:bg-gray-100 flex items-center gap-1 shadow-sm">
-          <i class="fa-regular fa-lightbulb text-amber-500"></i> 小幫手
-        </button>
-      </div>
-    </div>
-
-    <!-- Filter Bar -->
-    <div class="px-4 py-2.5 border-b border-gray-200 bg-white flex flex-wrap items-center gap-4 text-xs text-gray-700 flex-shrink-0">
-      <div class="flex items-center gap-1.5">
-        <label class="font-medium text-gray-600">公司</label>
-        <select id="companySelect" class="border border-gray-300 rounded px-2 py-1 bg-white focus:outline-none focus:border-teal-600">
-          <option>集團公司</option>
-          <option>鼎新電腦股份有限公司</option>
-          <option>鼎新零售事業部</option>
-        </select>
-      </div>
-
-      <div class="flex items-center gap-1.5">
-        <label class="font-medium text-gray-600">門店/班組</label>
-        <div class="relative">
-          <input type="text" id="storeInput" value="台北信義門店" class="border border-gray-300 rounded px-2 py-1 pr-6 w-32 focus:outline-none focus:border-teal-600">
-          <i class="fa-solid fa-magnifying-glass absolute right-2 top-2 text-gray-400 text-xs"></i>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-1.5">
-        <label class="font-medium text-gray-600">日期</label>
-        <input type="date" id="scheduleDate" value="2022-01-12" class="border border-gray-300 rounded px-2 py-1 bg-white focus:outline-none focus:border-teal-600">
-      </div>
-
-      <button onclick="loadScheduleData()" class="px-3 py-1 bg-[#008080] hover:bg-[#006666] text-white rounded font-medium flex items-center gap-1 transition shadow-sm">
-        <i class="fa-solid fa-magnifying-glass"></i> 查詢
-      </button>
-    </div>
-
-    <!-- Second Sub-Header / Tool Bar -->
-    <div class="px-4 py-2 bg-gray-50 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3 text-xs flex-shrink-0">
-      <!-- Date Navigator & Add Staff -->
-      <div class="flex items-center gap-2">
-        <div class="flex items-center bg-white border border-gray-300 rounded px-1 py-0.5 shadow-sm">
-          <button onclick="changeDate(-1)" class="px-1.5 py-0.5 text-gray-600 hover:bg-gray-100 rounded"><i class="fa-solid fa-chevron-left"></i></button>
-          <span id="currentDateDisplay" class="font-bold px-2 text-gray-800">2022-01-12 (三)</span>
-          <button onclick="changeDate(1)" class="px-1.5 py-0.5 text-gray-600 hover:bg-gray-100 rounded"><i class="fa-solid fa-chevron-right"></i></button>
-        </div>
-
-        <button onclick="openAddEmployeeModal()" class="px-2.5 py-1.5 bg-[#008080] hover:bg-[#006666] text-white rounded font-medium flex items-center gap-1 shadow-sm">
-          <i class="fa-solid fa-user-plus"></i> 新增員工
-        </button>
-      </div>
-
-      <!-- Action Pill Buttons (排班操作) -->
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <span class="text-gray-500 font-medium mr-1">排班操作</span>
-        <button onclick="setToolMode('work')" id="tool-work" class="tool-pill tool-pill-work active">上班</button>
-        <button onclick="setToolMode('rest')" id="tool-rest" class="tool-pill tool-pill-rest">休息</button>
-        <button onclick="setToolMode('cont')" id="tool-cont" class="tool-pill tool-pill-cont">續班段</button>
-        <button onclick="setToolMode('del-seg')" id="tool-del-seg" class="tool-pill tool-pill-del-seg">刪除段落</button>
-        <button onclick="setToolMode('del-shift')" id="tool-del-shift" class="tool-pill tool-pill-del-shift">刪除班次</button>
-        <button onclick="setToolMode('move')" id="tool-move" class="tool-pill tool-pill-move">移動整天</button>
-      </div>
-
-      <!-- Right Action Buttons -->
-      <div class="flex items-center gap-2">
-        <button onclick="showManpowerModal()" class="px-3 py-1.5 bg-[#009688] hover:bg-[#00796b] text-white rounded font-medium flex items-center gap-1 shadow-sm">
-          <i class="fa-solid fa-users"></i> 人力配置
-        </button>
-        <button onclick="exportReport()" class="px-3 py-1.5 bg-[#2e7d32] hover:bg-[#1b5e20] text-white rounded font-medium flex items-center gap-1 shadow-sm">
-          <i class="fa-solid fa-file-excel"></i> 匯出報表
-        </button>
-        <button onclick="saveScheduleState()" class="px-3 py-1.5 bg-[#00695c] border border-amber-500 hover:bg-[#004d40] text-white rounded font-bold flex items-center gap-1 shadow-sm">
-          <i class="fa-solid fa-floppy-disk text-amber-400"></i> 存檔
-        </button>
-      </div>
-    </div>
-
-    <!-- Timeline Grid Area -->
-    <div class="flex-1 overflow-auto timeline-scroll relative bg-white">
-      <table class="w-full border-collapse text-xs select-none min-w-[1200px]">
-        <thead>
-          <tr class="bg-gray-100 text-gray-700 sticky top-0 z-20 border-b border-gray-300">
-            <th class="w-24 px-2 py-2.5 font-semibold text-center border-r border-gray-300 bg-gray-100 sticky left-0 z-30 shadow-[2px_0_5px_rgba(0,0,0,0.05)]">操作</th>
-            <th class="w-32 px-3 py-2.5 font-semibold text-left border-r border-gray-300 bg-gray-100 sticky left-24 z-30 shadow-[2px_0_5px_rgba(0,0,0,0.05)]">員工</th>
-            <th class="w-28 px-2 py-2.5 font-semibold text-left border-r border-gray-300 bg-gray-100 sticky left-56 z-30 shadow-[2px_0_5px_rgba(0,0,0,0.05)]">差勤與備註</th>
-            <!-- Hourly Columns 06:00 to 22:00 -->
-            <th class="p-0 border-r border-gray-300 text-center font-normal w-[50px]"><div class="py-2">06:00</div></th>
-            <th class="p-0 border-r border-gray-300 text-center font-normal w-[50px]"><div class="py-2">07:00</div></th>
-            <th class="p-0 border-r border-gray-300 text-center font-normal w-[50px]"><div class="py-2">08:00</div></th>
-            <th class="p-0 border-r border-gray-300 text-center font-normal w-[50px]"><div class="py-2">09:00</div></th>
-            <th class="p-0 border-r border-gray-300 text-center font-normal w-[50px]"><div class="py-2">10:00</div></th>
-            <th class="p-0 border-r border-gray-300 text-center font-normal w-[50px]"><div class="py-2">11:00</div></th>
-            <th class="p-0 border-r border-gray-300 text-center font-normal w-[50px]"><div class="py-2">12:00</div></th>
-            <th class="p-0 border-r border-gray-300 text-center font-normal w-[50px]"><div class="py-2">13:00</div></th>
-            <th class="p-0 border-r border-gray-300 text-center font-normal w-[50px]"><div class="py-2">14:00</div></th>
-            <th class="p-0 border-r border-gray-300 text-center font-normal w-[50px]"><div class="py-2">15:00</div></th>
-            <th class="p-0 border-r border-gray-300 text-center font-normal w-[50px]"><div class="py-2">16:00</div></th>
-            <th class="p-0 border-r border-gray-300 text-center font-normal w-[50px]"><div class="py-2">17:00</div></th>
-            <th class="p-0 border-r border-gray-300 text-center font-normal w-[50px]"><div class="py-2">18:00</div></th>
-            <th class="p-0 border-r border-gray-300 text-center font-normal w-[50px]"><div class="py-2">19:00</div></th>
-            <th class="p-0 border-r border-gray-300 text-center font-normal w-[50px]"><div class="py-2">20:00</div></th>
-            <th class="p-0 border-r border-gray-300 text-center font-normal w-[50px]"><div class="py-2">21:00</div></th>
-            <th class="p-0 border-r border-gray-300 text-center font-normal w-[50px]"><div class="py-2">22:00</div></th>
-          </tr>
-        </thead>
-        <tbody id="employeeScheduleBody">
-          <!-- Dynamically Rendered Rows -->
-        </tbody>
-      </table>
-    </div>
-
-    <!-- Status Bar Footer -->
-    <div class="px-4 py-2 border-t border-gray-200 bg-gray-50 text-xs text-gray-500 flex justify-between items-center flex-shrink-0">
-      <div class="flex items-center gap-4">
-        <span><i class="fa-solid fa-info-circle text-teal-600"></i> 當前模式：<strong id="currentModeLabel" class="text-teal-700">【上班】新增/延長班別段</strong></span>
-        <span>總排班人數：<strong id="totalStaffCount" class="text-gray-800">4</strong> 人</span>
-        <span>總工時：<strong id="totalHours" class="text-gray-800">28.5</strong> 小時</span>
-      </div>
-      <div>
-        <span>鼎新電腦 e-HR 排班特助 v4.2 | 系統連線正常</span>
-      </div>
-    </div>
-
+<header>
+  <div class="left">
+    <button style="background:none;border:none;color:#fff;font-size:18px">☰</button>
+    <div><span class="logo">鼎新HR</span><span class="sub">智能排班特助</span></div>
   </div>
+  <div class="right">
+    <a href="#" onclick="alert('FAQ：點時間格新增班段，用上方工具切換上班 / 休息模式。改完記得按存檔。');return false">❓ FAQ</a>
+    <div>繁體中文 ▾</div>
+  </div>
+</header>
 
-  <!-- Modal: 新增員工 -->
-  <div id="addEmployeeModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50">
-    <div class="bg-white rounded-lg shadow-xl w-96 overflow-hidden border border-gray-300">
-      <div class="bg-[#117882] text-white px-4 py-2.5 font-bold flex justify-between items-center text-sm">
-        <span><i class="fa-solid fa-user-plus mr-1"></i> 新增排班人員</span>
-        <button onclick="closeAddEmployeeModal()" class="text-gray-200 hover:text-white">&times;</button>
-      </div>
-      <div class="p-4 text-xs space-y-3">
-        <div>
-          <label class="block text-gray-600 mb-1 font-medium">員工姓名</label>
-          <input type="text" id="newEmpName" placeholder="例如：陳大明" class="w-full border border-gray-300 rounded px-2.5 py-1.5 focus:outline-none focus:border-teal-600">
-        </div>
-        <div>
-          <label class="block text-gray-600 mb-1 font-medium">員工工號 / 職稱</label>
-          <input type="text" id="newEmpRole" placeholder="例如：A105 / 專職正職" class="w-full border border-gray-300 rounded px-2.5 py-1.5 focus:outline-none focus:border-teal-600">
-        </div>
-        <div>
-          <label class="block text-gray-600 mb-1 font-medium">預設排班區間</label>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <span class="text-gray-400">上班:</span>
-              <input type="number" id="newEmpStart" value="9" min="6" max="21" class="border border-gray-300 rounded px-2 py-1 w-full mt-0.5">
-            </div>
-            <div>
-              <span class="text-gray-400">下班:</span>
-              <input type="number" id="newEmpEnd" value="18" min="7" max="22" class="border border-gray-300 rounded px-2 py-1 w-full mt-0.5">
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="bg-gray-100 px-4 py-2.5 flex justify-end gap-2 border-t border-gray-200 text-xs">
-        <button onclick="closeAddEmployeeModal()" class="px-3 py-1.5 border border-gray-300 rounded bg-white hover:bg-gray-50 text-gray-700">取消</button>
-        <button onclick="addEmployeeSubmit()" class="px-3 py-1.5 bg-[#008080] hover:bg-[#006666] text-white rounded font-medium">確認新增</button>
-      </div>
+<div class="wrap">
+  <div class="titlebar">
+    <div class="t">日排班維護</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" onclick="toggleSort()">⇅ 排序設定</button>
+      <button class="btn" onclick="alert('排班小幫手：點擊時間格新增班段，使用上方工具切換「上班/休息」模式。改完記得按存檔，換日期會先提醒你存檔。')">💡 小幫手</button>
     </div>
   </div>
 
-  <!-- Modal: 人力配置統計 -->
-  <div id="manpowerModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50">
-    <div class="bg-white rounded-lg shadow-xl w-[500px] overflow-hidden border border-gray-300">
-      <div class="bg-[#117882] text-white px-4 py-2.5 font-bold flex justify-between items-center text-sm">
-        <span><i class="fa-solid fa-users-viewfinder mr-1"></i> 今日人力配置預估與統計</span>
-        <button onclick="closeManpowerModal()" class="text-gray-200 hover:text-white">&times;</button>
+  <div class="filterbar">
+    <div><label>公司</label><select id="companySelect"><option>集團公司</option><option>鼎新電腦股份有限公司</option><option>鼎新零售事業部</option></select></div>
+    <div><label>門店/班組</label><input type="text" id="storeInput" value="台北信義門店" style="width:128px"></div>
+    <div><label>日期</label><input type="date" id="scheduleDate" value="2022-01-12"></div>
+    <button class="btn btn-teal" onclick="loadScheduleData()">🔍 查詢</button>
+    <span id="dirtyHint" class="dirty" style="display:none">● 有未存檔的修改</span>
+  </div>
+
+  <div class="toolbar">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="datenav">
+        <button onclick="changeDate(-1)">‹</button>
+        <span id="currentDateDisplay">2022-01-12 (三)</span>
+        <button onclick="changeDate(1)">›</button>
       </div>
-      <div class="p-4 text-xs space-y-3">
-        <p class="text-gray-600">當前門店：<strong>台北信義門店 (2022-01-12)</strong></p>
-        <div class="border rounded border-gray-200 overflow-hidden">
-          <table class="w-full text-center border-collapse">
-            <thead class="bg-gray-100 text-gray-700">
-              <tr>
-                <th class="py-2 border-b border-r border-gray-200">時段</th>
-                <th class="py-2 border-b border-r border-gray-200">在勤人數</th>
-                <th class="py-2 border-b border-r border-gray-200">預估需求</th>
-                <th class="py-2 border-b border-gray-200">差異狀態</th>
-              </tr>
-            </thead>
-            <tbody id="manpowerTableBody">
-              <!-- Dynamically Computed -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div class="bg-gray-100 px-4 py-2.5 flex justify-end border-t border-gray-200 text-xs">
-        <button onclick="closeManpowerModal()" class="px-4 py-1.5 bg-[#008080] text-white rounded font-medium">關閉</button>
-      </div>
+      <button class="btn btn-teal" onclick="openAddEmployeeModal()">＋ 新增員工</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <span style="color:#6b7280;font-weight:500;margin-right:4px">排班操作</span>
+      <button onclick="setToolMode('work')" id="tool-work" class="tool-pill tool-pill-work active">上班</button>
+      <button onclick="setToolMode('rest')" id="tool-rest" class="tool-pill tool-pill-rest">休息</button>
+      <button onclick="setToolMode('cont')" id="tool-cont" class="tool-pill tool-pill-cont">續班段</button>
+      <button onclick="setToolMode('del-seg')" id="tool-del-seg" class="tool-pill tool-pill-del-seg">刪除段落</button>
+      <button onclick="setToolMode('del-shift')" id="tool-del-shift" class="tool-pill tool-pill-del-shift">刪除班次</button>
+      <button onclick="setToolMode('move')" id="tool-move" class="tool-pill tool-pill-move">移動整天</button>
+      <button onclick="pasteCopiedShift()" id="pasteBtn" class="tool-pill tool-pill-move" style="display:none">貼上已複製班次</button>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-green" onclick="showManpowerModal()">👥 人力配置</button>
+      <button class="btn btn-dark" onclick="exportReport()">📊 匯出報表</button>
+      <button class="btn btn-save" onclick="saveScheduleState()">💾 存檔</button>
     </div>
   </div>
 
-  <script>
-    // System Initial State matching Screenshot 2022-01-12
-    let currentMode = 'work'; // 'work', 'rest', 'cont', 'del-seg', 'del-shift', 'move'
-    
-    // TimeSlots: 06:00 = index 0, 22:00 = index 16
-    const START_HOUR = 6;
-    const END_HOUR = 22;
+  <div class="timeline">
+    <table class="grid">
+      <thead><tr id="headRow">
+        <th class="stick" style="left:0;width:96px">操作</th>
+        <th class="stick" style="left:96px;width:128px;text-align:left">員工</th>
+        <th class="stick" style="left:224px;width:112px;text-align:left">差勤與備註</th>
+      </tr></thead>
+      <tbody id="employeeScheduleBody"></tbody>
+    </table>
+  </div>
 
-    let employees = [
-      {
-        id: 'emp_1',
-        name: '王小華',
-        code: 'A001',
-        leaveNote: '',
-        shifts: [{ start: 13, end: 18 }] // 13:00 - 18:00
-      },
-      {
-        id: 'emp_2',
-        name: '李美麗',
-        code: 'A002',
-        leaveNote: '',
-        shifts: [{ start: 11, end: 16 }] // 11:00 - 16:00
-      },
-      {
-        id: 'emp_3',
-        name: '張國強',
-        code: 'A003',
-        leaveNote: '',
-        shifts: [
-          { start: 8, end: 11 },
-          { start: 11.5, end: 18 } // Lunch break at 11:00-11:30
-        ]
-      },
-      {
-        id: 'emp_4',
-        name: '林志豪',
-        code: 'A004',
-        leaveNote: '',
-        shifts: [
-          { start: 9, end: 11.5 },
-          { start: 12, end: 15 } // Lunch break at 11:30-12:00
-        ]
-      }
-    ];
+  <div class="statusbar">
+    <div style="display:flex;gap:16px">
+      <span>ℹ️ 當前模式：<strong id="currentModeLabel" style="color:#0f766e">【上班】新增/延長班別段</strong></span>
+      <span>總排班人數：<strong id="totalStaffCount">4</strong> 人</span>
+      <span>總工時：<strong id="totalHours">28.5</strong> 小時</span>
+    </div>
+    <div>鼎新電腦 e-HR 排班特助 v4.2 | 系統連線正常</div>
+  </div>
+</div>
 
-    // Initialize application
-    window.onload = function() {
-      // Load saved state if exists
-      const saved = localStorage.getItem('dingxin_hr_schedule');
-      if (saved) {
-        try {
-          employees = JSON.parse(saved);
-        } catch(e) {
-          console.error("Could not load saved schedule:", e);
-        }
-      }
-      renderTable();
-    };
+<div id="addEmployeeModal" class="modal">
+  <div class="modal-box">
+    <div class="modal-head"><span>＋ 新增排班人員</span><button onclick="closeAddEmployeeModal()">×</button></div>
+    <div class="modal-body">
+      <label>員工姓名</label><input type="text" id="newEmpName" placeholder="例如：陳大明">
+      <label>員工工號 / 職稱</label><input type="text" id="newEmpRole" placeholder="例如：A105 / 專職正職">
+      <label>預設排班區間</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><span style="color:#9ca3af">上班:</span><input type="number" id="newEmpStart" value="9" min="6" max="21"></div>
+        <div><span style="color:#9ca3af">下班:</span><input type="number" id="newEmpEnd" value="18" min="7" max="22"></div>
+      </div>
+      <p class="note">下班要比上班晚，班段至少 1 小時，工號不能跟今天已有的重複。</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeAddEmployeeModal()">取消</button>
+      <button class="btn btn-teal" onclick="addEmployeeSubmit()">確認新增</button>
+    </div>
+  </div>
+</div>
 
-    // Render Full Timeline Schedule Grid
-    function renderTable() {
-      const tbody = document.getElementById('employeeScheduleBody');
-      tbody.innerHTML = '';
+<div id="manpowerModal" class="modal">
+  <div class="modal-box wide">
+    <div class="modal-head"><span>👥 今日人力配置預估與統計</span><button onclick="closeManpowerModal()">×</button></div>
+    <div class="modal-body">
+      <p style="color:#4b5563;margin-bottom:12px">當前門店：<strong id="manpowerTitle">台北信義門店 (2022-01-12)</strong></p>
+      <div style="border:1px solid #e5e7eb;border-radius:4px;overflow:hidden">
+        <table class="mini"><thead><tr><th>時段</th><th>在勤人數</th><th>預估需求</th><th>差異狀態</th></tr></thead><tbody id="manpowerTableBody"></tbody></table>
+      </div>
+      <p class="note">需求人數目前每小時都是 3 人，是預設值，之後可以再改成按時段設定。</p>
+    </div>
+    <div class="modal-foot"><button class="btn btn-teal" onclick="closeManpowerModal()">關閉</button></div>
+  </div>
+</div>
 
-      let grandTotalHours = 0;
+<script>
+// 黑創HR 智能排班特助 — 修正版 2026-12-26，框架不變：頂部、篩選列、工具列、時間軸 06-22、兩個彈窗、狀態列全部照原版；離線版，不用 CDN
+// 修了：1) 上班/續班/移動先檢查重疊，撞到就擋，不再壓在一起  2) 刪除班次在班段上點是清整天，刪除段落只刪一段，兩種不再混淆
+//       3) 休息改成中間插 30 分鐘，不是隨便切 1 小時  4) 複製是真的：複製後點另一位員工的格子貼上  5) 查詢/存檔按日期+門店分開存，換日期不再蓋掉前一天
+//       6) 匯出報表真的產 CSV  7) 新增員工檢查下班>上班、至少 1 小時、工號不重複  8) 休/資改成標籤，不再蓋掉備註欄的字
+//       9) 人力配置算 06-22 每小時，不再只算 8-18、需求寫死  10) 改完沒存檔會提醒，關掉頁面也會提醒  11) 名字/備註跳脫，不怕打到引號壞掉
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function $(id){return document.getElementById(id)}
+let currentMode='work';
+const START_HOUR=6, END_HOUR=22;
+const DEFAULT_EMPLOYEES=[
+  {id:'emp_1',name:'王小華',code:'A001',leaveNote:'',leaveTag:'',shifts:[{start:13,end:18}]},
+  {id:'emp_2',name:'李美麗',code:'A002',leaveNote:'',leaveTag:'',shifts:[{start:11,end:16}]},
+  {id:'emp_3',name:'張國強',code:'A003',leaveNote:'',leaveTag:'',shifts:[{start:8,end:11},{start:11.5,end:18}]},
+  {id:'emp_4',name:'林志豪',code:'A004',leaveNote:'',leaveTag:'',shifts:[{start:9,end:11.5},{start:12,end:15}]}
+];
+let employees=JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
+let copiedShifts=null, copiedFrom=null, dirty=false, sortByHours=false;
+const STORE_KEY='dingxin_hr_schedule_v2';
 
-      employees.forEach((emp, empIdx) => {
-        const tr = document.createElement('tr');
-        tr.className = 'border-b border-gray-200 hover:bg-gray-50/60 transition';
+function storeKey(){ return STORE_KEY+'|'+$('scheduleDate').value+'|'+$('storeInput').value.trim(); }
+function loadStore(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)||'{}'); }catch(e){ return {}; } }
+function markDirty(){ dirty=true; $('dirtyHint').style.display=''; }
+function clearDirty(){ dirty=false; $('dirtyHint').style.display='none'; }
+function overlaps(emp, start, end, ignoreIdx){
+  return emp.shifts.some(function(s,i){ return i!==ignoreIdx && start < s.end && end > s.start; });
+}
+function buildHead(){
+  var row=$('headRow');
+  while(row.children.length>3) row.removeChild(row.lastChild);
+  for(var h=START_HOUR; h<=END_HOUR; h++){
+    var th=document.createElement('th');
+    th.style.cssText='padding:0;width:50px;font-weight:400';
+    th.innerHTML='<div style="padding:8px 0">'+String(h).padStart(2,'0')+':00</div>';
+    row.appendChild(th);
+  }
+}
+function renderTable(){
+  var tbody=$('employeeScheduleBody'); tbody.innerHTML='';
+  var grand=0;
+  var list=employees.slice();
+  if(sortByHours) list.sort(function(a,b){ return totalHours(b)-totalHours(a); });
+  list.forEach(function(emp){
+    var empHours=totalHours(emp); grand+=empHours;
+    var tr=document.createElement('tr'); tr.style.borderBottom='1px solid #e5e7eb';
+    var tdOp=document.createElement('td'); tdOp.className='row-op';
+    tdOp.innerHTML='<div style="display:flex;align-items:center;justify-content:center;gap:4px">'
+      +'<button onclick="deleteEmployee(\''+emp.id+'\')" title="刪除員工" style="color:#ef4444;border:none;background:none;padding:4px">🗑</button>'
+      +'<button onclick="copyShift(\''+emp.id+'\')" title="複製排班" style="color:#0284c7;border:none;background:none;padding:4px">📋</button>'
+      +'<button onclick="toggleLeave(\''+emp.id+'\',\'休\')" style="padding:2px 6px;font-size:11px;background:#f3f4f6;border:1px solid #d1d5db;border-radius:4px;font-weight:bold">休</button>'
+      +'<button onclick="toggleLeave(\''+emp.id+'\',\'資\')" style="padding:2px 6px;font-size:11px;background:#fffbeb;border:1px solid #fcd34d;border-radius:4px;color:#92400e;font-weight:bold">資</button></div>';
+    tr.appendChild(tdOp);
+    var tdEmp=document.createElement('td'); tdEmp.className='row-emp';
+    tdEmp.innerHTML='<div style="font-weight:bold;color:#1f2937;display:flex;align-items:center;justify-content:space-between"><span>'+esc(emp.name)+'</span><span style="font-size:10px;background:#f3f4f6;color:#6b7280;padding:2px 4px;border-radius:4px;font-family:monospace">'+esc(emp.code)+'</span></div>'
+      +'<div style="font-size:10px;color:#9ca3af;margin-top:2px">總計: '+empHours.toFixed(1)+' hrs'+(emp.leaveTag?'<span class="tag '+(emp.leaveTag==='休'?'tag-rest':'tag-leave')+'">'+esc(emp.leaveTag)+'</span>':'')+'</div>';
+    tr.appendChild(tdEmp);
+    var tdNote=document.createElement('td'); tdNote.className='row-note';
+    tdNote.innerHTML='<input type="text" value="'+esc(emp.leaveNote||'')+'" placeholder="備註..." onchange="updateNote(\''+emp.id+'\', this.value)">';
+    tr.appendChild(tdNote);
+    var totalCols=END_HOUR-START_HOUR+1;
+    var tdT=document.createElement('td'); tdT.setAttribute('colspan', totalCols); tdT.style.cssText='padding:0;position:relative;border-right:1px solid #e0e0e0;height:48px;vertical-align:top';
+    var gridHtml='<div style="display:flex;height:100%;width:100%;position:absolute;inset:0">';
+    for(var h=START_HOUR; h<=END_HOUR; h++) gridHtml+='<div class="time-cell" onclick="handleCellClick(\''+emp.id+'\','+h+')"></div>';
+    gridHtml+='</div>';
+    var bars='';
+    emp.shifts.forEach(function(s,idx){
+      var left=(s.start-START_HOUR)*50, w=(s.end-s.start)*50;
+      bars+='<div class="shift-bar" style="left:'+left+'px;width:'+w+'px" onclick="handleShiftClick(event,\''+emp.id+'\','+idx+')" title="'+s.start+':00 - '+s.end+':00 ('+(s.end-s.start)+'小時)"></div>';
+    });
+    tdT.innerHTML=gridHtml+bars;
+    tr.appendChild(tdT);
+    tbody.appendChild(tr);
+  });
+  $('totalStaffCount').innerText=employees.length;
+  $('totalHours').innerText=grand.toFixed(1);
+}
+function totalHours(emp){ return emp.shifts.reduce(function(a,s){return a+(s.end-s.start)},0); }
 
-        // Calculate hours for employee
-        let empHours = 0;
-        emp.shifts.forEach(s => {
-          empHours += (s.end - s.start);
-        });
-        grandTotalHours += empHours;
-
-        // 1. Actions Column
-        const tdOp = document.createElement('td');
-        tdOp.className = 'px-2 py-3 border-r border-gray-300 text-center bg-white sticky left-0 z-10 shadow-[2px_0_5px_rgba(0,0,0,0.05)]';
-        tdOp.innerHTML = `
-          <div class="flex items-center justify-center gap-1">
-            <button onclick="deleteEmployee('${emp.id}')" title="刪除員工" class="text-red-500 hover:text-red-700 p-1 rounded hover:bg-red-50"><i class="fa-solid fa-trash-can"></i></button>
-            <button onclick="copyShift('${emp.id}')" title="複製排班" class="text-sky-600 hover:text-sky-800 p-1 rounded hover:bg-sky-50"><i class="fa-solid fa-copy"></i></button>
-            <button onclick="toggleLeave('${emp.id}', '休')" class="px-1.5 py-0.5 text-[11px] bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded text-gray-700 font-bold">休</button>
-            <button onclick="toggleLeave('${emp.id}', '資')" class="px-1.5 py-0.5 text-[11px] bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded text-amber-700 font-bold">資</button>
-          </div>
-        `;
-        tr.appendChild(tdOp);
-
-        // 2. Employee Column
-        const tdEmp = document.createElement('td');
-        tdEmp.className = 'px-3 py-2 border-r border-gray-300 bg-white sticky left-24 z-10 shadow-[2px_0_5px_rgba(0,0,0,0.05)]';
-        tdEmp.innerHTML = `
-          <div class="font-bold text-gray-800 flex items-center justify-between">
-            <span>${emp.name}</span>
-            <span class="text-[10px] bg-gray-100 text-gray-500 px-1 py-0.5 rounded font-mono">${emp.code}</span>
-          </div>
-          <div class="text-[10px] text-gray-400 mt-0.5">總計: ${empHours.toFixed(1)} hrs</div>
-        `;
-        tr.appendChild(tdEmp);
-
-        // 3. Leave & Notes Column
-        const tdNote = document.createElement('td');
-        tdNote.className = 'px-2 py-2 border-r border-gray-300 bg-white sticky left-56 z-10 shadow-[2px_0_5px_rgba(0,0,0,0.05)] text-gray-500';
-        tdNote.innerHTML = `
-          <input type="text" value="${emp.leaveNote || ''}" onchange="updateNote('${emp.id}', this.value)" placeholder="備註..." class="w-full text-xs border-b border-transparent hover:border-gray-300 focus:border-teal-600 focus:outline-none bg-transparent">
-        `;
-        tr.appendChild(tdNote);
-
-        // 4. Time Cells (Interactive Grid with Canvas/Overlays)
-        const totalCols = END_HOUR - START_HOUR + 1;
-        
-        // Single container for the entire time row to draw Gantt bars smoothly
-        const tdTimeline = document.createElement('td');
-        tdTimeline.setAttribute('colspan', totalCols);
-        tdTimeline.className = 'p-0 relative border-r border-gray-300 align-top';
-        tdTimeline.style.height = '48px';
-
-        // Grid Background lines
-        let gridHtml = `<div class="flex h-full w-full absolute inset-0 pointer-events-auto">`;
-        for (let h = START_HOUR; h <= END_HOUR; h++) {
-          gridHtml += `<div class="time-cell" onclick="handleCellClick('${emp.id}', ${h})"></div>`;
-        }
-        gridHtml += `</div>`;
-
-        // Shift Overlay Bars
-        let shiftBarsHtml = '';
-        const totalGridWidth = totalCols * 50; // Each hour is 50px
-
-        emp.shifts.forEach((shift, sIdx) => {
-          const leftPx = (shift.start - START_HOUR) * 50;
-          const widthPx = (shift.end - shift.start) * 50;
-
-          shiftBarsHtml += `
-            <div class="shift-bar" 
-                 style="left: ${leftPx}px; width: ${widthPx}px;" 
-                 onclick="handleShiftClick(event, '${emp.id}', ${sIdx})"
-                 title="${shift.start}:00 - ${shift.end}:00 (${shift.end - shift.start}小時)">
-            </div>
-          `;
-        });
-
-        tdTimeline.innerHTML = gridHtml + shiftBarsHtml;
-        tr.appendChild(tdTimeline);
-
-        tbody.appendChild(tr);
-      });
-
-      // Update Footer Counters
-      document.getElementById('totalStaffCount').innerText = employees.length;
-      document.getElementById('totalHours').innerText = grandTotalHours.toFixed(1);
+function handleCellClick(empId, hour){
+  var emp=employees.find(function(e){return e.id===empId}); if(!emp) return;
+  if(currentMode==='work'){
+    if(copiedShifts && copiedFrom!==empId){
+      // 貼上已複製的班次（先檢查重疊）
+      var bad=copiedShifts.some(function(s){ return overlaps(emp, s.start, s.end, -1); });
+      if(bad){ alert('貼不上去：跟 '+emp.name+' 現有的班段重疊了'); return; }
+      emp.shifts=emp.shifts.concat(JSON.parse(JSON.stringify(copiedShifts))).sort(function(a,b){return a.start-b.start});
+      copiedShifts=null; copiedFrom=null; $('pasteBtn').style.display='none';
+      markDirty(); renderTable(); return;
     }
-
-    // Handle Clicks on Grid Cells
-    function handleCellClick(empId, hour) {
-      const emp = employees.find(e => e.id === empId);
-      if (!emp) return;
-
-      if (currentMode === 'work') {
-        // Add new 2-hour shift block at clicked hour
-        const start = hour;
-        const end = Math.min(hour + 2, END_HOUR + 1);
-        
-        // Check for overlaps
-        emp.shifts.push({ start, end });
-        emp.shifts.sort((a,b) => a.start - b.start);
-        renderTable();
-      } else if (currentMode === 'del-shift') {
-        emp.shifts = [];
-        renderTable();
-      }
-    }
-
-    // Handle Click on Shift Bar
-    function handleShiftClick(event, empId, shiftIndex) {
-      event.stopPropagation(); // prevent triggering cell click
-      const emp = employees.find(e => e.id === empId);
-      if (!emp) return;
-
-      if (currentMode === 'del-seg' || currentMode === 'del-shift') {
-        emp.shifts.splice(shiftIndex, 1);
-        renderTable();
-      } else if (currentMode === 'rest') {
-        // Create 30-min / 1-hr break gap in middle of shift
-        const targetShift = emp.shifts[shiftIndex];
-        const mid = (targetShift.start + targetShift.end) / 2;
-        
-        const firstHalf = { start: targetShift.start, end: Math.floor(mid) };
-        const secondHalf = { start: Math.ceil(mid), end: targetShift.end };
-
-        emp.shifts.splice(shiftIndex, 1);
-        if (firstHalf.end > firstHalf.start) emp.shifts.push(firstHalf);
-        if (secondHalf.end > secondHalf.start) emp.shifts.push(secondHalf);
-        
-        emp.shifts.sort((a,b) => a.start - b.start);
-        renderTable();
-      } else if (currentMode === 'cont') {
-        // Extend shift by 1 hour
-        emp.shifts[shiftIndex].end = Math.min(emp.shifts[shiftIndex].end + 1, END_HOUR + 1);
-        renderTable();
-      } else if (currentMode === 'move') {
-        // Move shift forward by 1 hour
-        if (emp.shifts[shiftIndex].end < END_HOUR + 1) {
-          emp.shifts[shiftIndex].start += 1;
-          emp.shifts[shiftIndex].end += 1;
-          renderTable();
-        }
-      }
-    }
-
-    // Switch Operational Mode Pills
-    function setToolMode(mode) {
-      currentMode = mode;
-      document.querySelectorAll('.tool-pill').forEach(btn => btn.classList.remove('active'));
-      document.getElementById(`tool-${mode}`).classList.add('active');
-
-      const labels = {
-        'work': '【上班】新增/延長班別段',
-        'rest': '【休息】於班別中插入休息時段',
-        'cont': '【續班段】延長班別時數',
-        'del-seg': '【刪除段落】點擊班別區塊刪除該段',
-        'del-shift': '【刪除班次】清除該員工當日全班次',
-        'move': '【移動整天】向後位移該班別區塊'
-      };
-      document.getElementById('currentModeLabel').innerText = labels[mode] || '';
-    }
-
-    // Delete Employee
-    function deleteEmployee(empId) {
-      if (confirm('確定要從今日排班表移除此員工嗎？')) {
-        employees = employees.filter(e => e.id !== empId);
-        renderTable();
-      }
-    }
-
-    // Copy Shift
-    function copyShift(empId) {
-      const emp = employees.find(e => e.id === empId);
-      if (emp) {
-        alert(`已複製 ${emp.name} 的排班設定！`);
-      }
-    }
-
-    // Toggle Leave
-    function toggleLeave(empId, type) {
-      const emp = employees.find(e => e.id === empId);
-      if (emp) {
-        emp.leaveNote = emp.leaveNote === type ? '' : type;
-        renderTable();
-      }
-    }
-
-    // Update Note
-    function updateNote(empId, val) {
-      const emp = employees.find(e => e.id === empId);
-      if (emp) emp.leaveNote = val;
-    }
-
-    // Modal Control
-    function openAddEmployeeModal() {
-      document.getElementById('addEmployeeModal').classList.remove('hidden');
-      document.getElementById('addEmployeeModal').classList.add('flex');
-    }
-    function closeAddEmployeeModal() {
-      document.getElementById('addEmployeeModal').classList.add('hidden');
-      document.getElementById('addEmployeeModal').classList.remove('flex');
-    }
-
-    function addEmployeeSubmit() {
-      const name = document.getElementById('newEmpName').value.trim();
-      const role = document.getElementById('newEmpRole').value.trim() || 'A100';
-      const start = parseFloat(document.getElementById('newEmpStart').value);
-      const end = parseFloat(document.getElementById('newEmpEnd').value);
-
-      if (!name) {
-        alert('請輸入員工姓名！');
-        return;
-      }
-
-      employees.push({
-        id: 'emp_' + Date.now(),
-        name: name,
-        code: role,
-        leaveNote: '',
-        shifts: [{ start: start, end: end }]
-      });
-
-      closeAddEmployeeModal();
-      renderTable();
-    }
-
-    // Date Switcher
-    function changeDate(days) {
-      const dateInput = document.getElementById('scheduleDate');
-      let current = new Date(dateInput.value);
-      current.setDate(current.getDate() + days);
-      
-      const yyyy = current.getFullYear();
-      const mm = String(current.getMonth() + 1).padStart(2, '0');
-      const dd = String(current.getDate()).padStart(2, '0');
-      
-      dateInput.value = `${yyyy}-${mm}-${dd}`;
-      
-      const daysOfWeek = ['日', '一', '二', '三', '四', '五', '六'];
-      document.getElementById('currentDateDisplay').innerText = `${yyyy}-${mm}-${dd} (${daysOfWeek[current.getDay()]})`;
-    }
-
-    function loadScheduleData() {
-      const d = document.getElementById('scheduleDate').value;
-      const daysOfWeek = ['日', '一', '二', '三', '四', '五', '六'];
-      const dt = new Date(d);
-      document.getElementById('currentDateDisplay').innerText = `${d} (${daysOfWeek[dt.getDay()]})`;
-      alert(`已載入 ${d} 的排班資料！`);
-    }
-
-    // Save to Local Storage
-    function saveScheduleState() {
-      localStorage.setItem('dingxin_hr_schedule', JSON.stringify(employees));
-      alert('【鼎新HR 智能排班特助】\n存檔成功！排班資料已安全儲存。');
-    }
-
-    // Manpower Analysis Modal
-    function showManpowerModal() {
-      const tbody = document.getElementById('manpowerTableBody');
-      tbody.innerHTML = '';
-
-      // Analyze hours
-      for (let h = 8; h <= 18; h += 2) {
-        let count = 0;
-        employees.forEach(e => {
-          e.shifts.forEach(s => {
-            if (h >= s.start && h < s.end) count++;
-          });
-        });
-
-        const req = 3;
-        const diff = count - req;
-        const statusBadge = diff >= 0 
-          ? `<span class="text-green-600 font-bold">符合需求 (+${diff})</span>` 
-          : `<span class="text-red-600 font-bold">人力不足 (${diff})</span>`;
-
-        tbody.innerHTML += `
-          <tr class="border-b border-gray-100">
-            <td class="py-2 border-r border-gray-200">${h}:00 - ${h+2}:00</td>
-            <td class="py-2 border-r border-gray-200 font-bold">${count} 人</td>
-            <td class="py-2 border-r border-gray-200">${req} 人</td>
-            <td class="py-2">${statusBadge}</td>
-          </tr>
-        `;
-      }
-
-      document.getElementById('manpowerModal').classList.remove('hidden');
-      document.getElementById('manpowerModal').classList.add('flex');
-    }
-
-    function closeManpowerModal() {
-      document.getElementById('manpowerModal').classList.add('hidden');
-      document.getElementById('manpowerModal').classList.remove('flex');
-    }
-
-    // Export Report
-    function exportReport() {
-      alert('已成功導出「2022-01-12 日排班維護明細表.xlsx」！');
-    }
-  </script>
+    var start=hour, end=Math.min(hour+2, END_HOUR+1);
+    if(end<=start){ alert('到 22:00 之後了，加不進去'); return; }
+    if(overlaps(emp, start, end, -1)){ alert('這個時段已經有班了，不能重疊'); return; }
+    emp.shifts.push({start:start,end:end});
+    emp.shifts.sort(function(a,b){return a.start-b.start});
+    markDirty(); renderTable();
+  } else if(currentMode==='del-shift'){
+    if(emp.shifts.length && confirm('確定清除 '+emp.name+' 當天全部班次嗎？')){ emp.shifts=[]; markDirty(); renderTable(); }
+  }
+}
+function handleShiftClick(event, empId, idx){
+  event.stopPropagation();
+  var emp=employees.find(function(e){return e.id===empId}); if(!emp) return;
+  var s=emp.shifts[idx]; if(!s) return;
+  if(currentMode==='del-seg'){
+    emp.shifts.splice(idx,1); markDirty(); renderTable();
+  } else if(currentMode==='del-shift'){
+    if(confirm('確定清除 '+emp.name+' 當天全部班次嗎？')){ emp.shifts=[]; markDirty(); renderTable(); }
+  } else if(currentMode==='rest'){
+    if(s.end-s.start < 1){ alert('這個班段不到 1 小時，插不進 30 分鐘休息'); return; }
+    var mid=(s.start+s.end)/2;
+    var first={start:s.start,end:mid-0.25}, second={start:mid+0.25,end:s.end};
+    if(first.end<=first.start || second.end<=second.start){ alert('這個班段太短，插不進休息'); return; }
+    emp.shifts.splice(idx,1,first,second);
+    emp.shifts.sort(function(a,b){return a.start-b.start});
+    markDirty(); renderTable();
+  } else if(currentMode==='cont'){
+    var ns=s.end+1;
+    if(ns>END_HOUR+1){ alert('已經到最晚 22:00 了，延長不上去'); return; }
+    if(overlaps(emp, s.start, ns, idx)){ alert('延長 1 小時會撞到下一段'); return; }
+    s.end=ns; markDirty(); renderTable();
+  } else if(currentMode==='move'){
+    if(s.end>=END_HOUR+1){ alert('已經到最晚了，移不過去'); return; }
+    if(overlaps(emp, s.start+1, s.end+1, idx)){ alert('往後移 1 小時會撞到下一段'); return; }
+    s.start+=1; s.end+=1; markDirty(); renderTable();
+  }
+}
+function setToolMode(mode){
+  currentMode=mode;
+  document.querySelectorAll('.tool-pill').forEach(function(b){b.classList.remove('active')});
+  var el=$('tool-'+mode); if(el) el.classList.add('active');
+  var labels={work:'【上班】新增/延長班別段',rest:'【休息】於班別中插入 30 分鐘休息',cont:'【續班段】延長班別時數', 'del-seg':'【刪除段落】點擊班別區塊刪除該段','del-shift':'【刪除班次】清除該員工當日全班次',move:'【移動整天】向後位移該班別區塊'};
+  $('currentModeLabel').innerText=labels[mode]||'';
+}
+function deleteEmployee(empId){
+  if(confirm('確定要從今日排班表移除此員工嗎？')){ employees=employees.filter(function(e){return e.id!==empId}); markDirty(); renderTable(); }
+}
+function copyShift(empId){
+  var emp=employees.find(function(e){return e.id===empId}); if(!emp) return;
+  if(!emp.shifts.length){ alert(emp.name+' 今天沒有班段可以複製'); return; }
+  copiedShifts=JSON.parse(JSON.stringify(emp.shifts)); copiedFrom=empId;
+  $('pasteBtn').style.display='';
+  alert('已複製 '+emp.name+' 的班次！\n點另一位員工的時間格就會貼上。');
+}
+function pasteCopiedShift(){
+  if(!copiedShifts){ alert('還沒有複製任何班次'); return; }
+  alert('請點另一位員工的時間格貼上。');
+}
+function toggleLeave(empId, type){
+  var emp=employees.find(function(e){return e.id===empId}); if(!emp) return;
+  emp.leaveTag = (emp.leaveTag===type) ? '' : type;
+  markDirty(); renderTable();
+}
+function updateNote(empId, v){ var emp=employees.find(function(e){return e.id===empId}); if(emp){ emp.leaveNote=v; markDirty(); } }
+function openAddEmployeeModal(){ $('addEmployeeModal').classList.add('open'); }
+function closeAddEmployeeModal(){ $('addEmployeeModal').classList.remove('open'); }
+function addEmployeeSubmit(){
+  var name=$('newEmpName').value.trim();
+  var role=$('newEmpRole').value.trim()||'A100';
+  var start=parseFloat($('newEmpStart').value), end=parseFloat($('newEmpEnd').value);
+  if(!name){ alert('請輸入員工姓名！'); return; }
+  if(isNaN(start)||isNaN(end)){ alert('請填上班跟下班時間'); return; }
+  if(start<START_HOUR||end>END_HOUR+1){ alert('班段要在 06:00 到 22:00 之間'); return; }
+  if(end<=start){ alert('下班要比上班晚'); return; }
+  if(end-start<1){ alert('班段至少要 1 小時'); return; }
+  var code=role.split(/\s+/)[0];
+  if(employees.some(function(e){return e.code===code})){ alert('工號 '+code+' 今天已經有人用了，請換一個'); return; }
+  employees.push({id:'emp_'+Date.now(),name:name,code:role,leaveNote:'',leaveTag:'',shifts:[{start:start,end:end}]});
+  closeAddEmployeeModal(); markDirty(); renderTable();
+}
+function changeDate(days){
+  if(dirty && !confirm('這天的班表還沒存檔，換日期會先放著不存，確定要換嗎？')) return;
+  var inp=$('scheduleDate'); var cur=new Date(inp.value); cur.setDate(cur.getDate()+days);
+  inp.value=cur.getFullYear()+'-'+String(cur.getMonth()+1).padStart(2,'0')+'-'+String(cur.getDate()).padStart(2,'0');
+  loadScheduleData(true);
+}
+function loadScheduleData(silent){
+  var d=$('scheduleDate').value;
+  var dt=new Date(d);
+  var wk=['日','一','二','三','四','五','六'];
+  $('currentDateDisplay').innerText=d+' ('+wk[dt.getDay()]+')';
+  var all=loadStore();
+  var key=storeKey();
+  if(all[key]){ employees=JSON.parse(JSON.stringify(all[key])); }
+  else if(d==='2022-01-12'){ employees=JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES)); }
+  else { employees=[]; }
+  copiedShifts=null; copiedFrom=null; $('pasteBtn').style.display='none';
+  clearDirty(); renderTable();
+  if(!silent) alert(all[key] ? '已載入 '+d+' 的排班資料！' : (d==='2022-01-12' ? '已載入 2022-01-12 的範例排班資料！' : d+' 還沒有排班資料，可以開始排。'));
+}
+function saveScheduleState(){
+  var all=loadStore(); all[storeKey()]=employees;
+  localStorage.setItem(STORE_KEY, JSON.stringify(all));
+  clearDirty();
+  alert('【鼎新HR 智能排班特助】\n存檔成功！'+$('scheduleDate').value+' '+$('storeInput').value+' 的排班資料已儲存。');
+}
+function toggleSort(){ sortByHours=!sortByHours; renderTable(); alert(sortByHours ? '已依總工時由多到少排序' : '已恢復原本順序'); }
+function showManpowerModal(){
+  var tbody=$('manpowerTableBody'); tbody.innerHTML='';
+  $('manpowerTitle').innerText=$('storeInput').value+' ('+$('scheduleDate').value+')';
+  for(var h=START_HOUR; h<=END_HOUR; h++){
+    var count=0;
+    employees.forEach(function(e){ e.shifts.forEach(function(s){ if(h>=s.start && h<s.end) count++; }); });
+    var req=3, diff=count-req;
+    var badge = diff>=0 ? '<span class="ok">符合需求 (+'+diff+')</span>' : '<span class="bad">人力不足 ('+diff+')</span>';
+    tbody.innerHTML+='<tr><td>'+String(h).padStart(2,'0')+':00 - '+String(h+1).padStart(2,'0')+':00</td><td style="font-weight:bold">'+count+' 人</td><td>'+req+' 人</td><td>'+badge+'</td></tr>';
+  }
+  $('manpowerModal').classList.add('open');
+}
+function closeManpowerModal(){ $('manpowerModal').classList.remove('open'); }
+function download(filename, text, type){
+  var blob=new Blob([text],{type:type||'text/plain;charset=utf-8'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function exportReport(){
+  var d=$('scheduleDate').value;
+  var csv='日期,門店,員工,工號,班段,工時,備註\n';
+  employees.forEach(function(e){
+    var segs=e.shifts.map(function(s){return s.start+':00-'+s.end+':00'}).join(' / ')||'無班';
+    csv+=[d,$('storeInput').value,e.name,e.code,'"'+segs+'"',totalHours(e).toFixed(1),'"'+(e.leaveNote||'')+'"'].join(',')+'\n';
+  });
+  download('日排班_'+d+'.csv', '\ufeff'+csv, 'text/csv;charset=utf-8');
+}
+window.addEventListener('beforeunload', function(e){ if(dirty){ e.preventDefault(); e.returnValue=''; } });
+window.onload=function(){ buildHead(); loadScheduleData(true); };
+</script>
 </body>
 </html>
